@@ -31,6 +31,7 @@ export function Film() {
   useEffect(() => {
     const el = film.current, v = video.current;
     if (!el || !v || !el.offsetHeight || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stage = el.querySelector<HTMLElement>(".film-stage")!;
     const titles = [...el.querySelectorAll<HTMLElement>(".film-title")];
     const stop = new AbortController();
     const painters = [painter(picture.current!, false), painter(mask.current!, true)];
@@ -42,7 +43,7 @@ export function Film() {
       const seconds = (ms - last) / 1000;
       last = ms;
       const box = el.getBoundingClientRect();
-      camera = glide(camera, clamp(-box.top / (box.height - innerHeight)), seconds);
+      camera = glide(camera, clamp(-box.top / (box.height - stage.offsetHeight)), seconds);
       stir = Math.max(stir * Math.exp(-seconds * 0.9), Math.min(Math.abs(camera.speed) * 5, 1.6));
       const now = pace(camera.at);
 

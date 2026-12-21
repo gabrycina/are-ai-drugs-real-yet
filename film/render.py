@@ -136,8 +136,8 @@ HERO = [(0, (2.2, -40, 0.1)), (.25, (0.9, -31, 0.5)), (.5, (1.0, -19, 0.0)), (.7
 side = 1.0 if wide else 0.0
 CAM = [(0, (0, -50, 0)), (.25, (-0.8, -40, 0.5)), (.5, (-1.5, -31, 1.2)), (.72, (-1.0, -15.5, 1.2)), (.9, (-1.0, -7.4, 1.7)), (1, (-0.5, -5.9, 1.55))]
 LOOK = [(0, (0.2 * side, -40, 0.1)), (.25, (-0.6 * side, -31, 0.4)), (.5, (-0.8 * side, -14, 0.1)), (.72, (-1.2 * side, -4, 0.0)), (.9, (-1.0 * side, 0, 0.0)), (1, (-0.85 * side, 0, 0.0))]
-# Looking a little low lifts the drug above the middle, where the titles stand. A phone sees less to the sides.
-SHIFT = [(0, -.76), (0, -.7), (0, -1), (0, -.8), (0, -.77), (0, -.64)] if wide else [(1.5, -1), (.5, -.8), (0, -1.5), (0, -.5), (0, -.4), (0, -.3)]
+# Looking a little low lifts the drug clear of the middle, where the titles stand. A phone sees less to the sides.
+SHIFT = [(0, -.76), (0, -1.15), (0, -2), (0, -1.6), (0, -.95), (0, -.68)] if wide else [(1.5, -1), (.5, -1.75), (0, -2.7), (0, -1.55), (0, -1.15), (0, -.95)]
 LOOK = [(t, (p[0] + x, p[1], p[2] + z)) for (t, p), (x, z) in zip(LOOK, SHIFT)]
 
 def blocks(p, t):
