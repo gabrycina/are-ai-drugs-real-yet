@@ -22,6 +22,9 @@ export const DEFAULT_VIEW = {
 };
 export type View = typeof DEFAULT_VIEW;
 
+/** Links to a filtered table skip the film. Campaign tags added by whoever shared the link do not. */
+export const VIEW_LINK = new RegExp(`[?&](${Object.keys(DEFAULT_VIEW).join("|")})=`);
+
 const ALLOWED: Record<Exclude<keyof View, "q">, readonly string[]> = {
   cohort: COHORTS.map((c) => c.id),
   baseline: ["1"],

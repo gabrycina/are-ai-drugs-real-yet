@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { sync } from "@/lib/data";
 import { SITE } from "@/lib/site";
+import { VIEW_LINK } from "@/lib/url-state";
 import { stamp } from "@/lib/view";
 import "./fonts.css";
 import "./globals.css";
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
         {/* A shared view (/?stage=...) opens on the data. Set before the first paint, so nothing moves. */}
-        <script dangerouslySetInnerHTML={{ __html: "if(location.search)document.documentElement.dataset.direct=''" }} />
+        <script dangerouslySetInnerHTML={{ __html: `if(${VIEW_LINK}.test(location.search))document.documentElement.dataset.direct=''` }} />
         {PRELOAD.map((f) => <link key={f} rel="preload" href={`/fonts/${f}`} as="font" type="font/woff2" crossOrigin="anonymous" />)}
       </head>
       <body className="font-sans">
