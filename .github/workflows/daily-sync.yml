@@ -1,0 +1,36 @@
+name: Daily sync
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: daily-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - id: sync
+        run: npm run sync-trials
+      - run: npm run validate-data
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "data: daily sync, ${{ steps.sync.outputs.changes }} change(s)"
+          git pull --rebase
+          git push
+      - name: Open an issue for new matches
+        if: steps.sync.outputs.new_pending > 0
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh label create pending-discovery --color 1C5CAB --force
+          gh issue create --title "Review ${{ steps.sync.outputs.new_pending }} new registry match(es), $(date -u +%F)" --label pending-discovery --body-file .sync/issue-body.md

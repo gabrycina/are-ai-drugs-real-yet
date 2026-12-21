@@ -1,0 +1,340 @@
+{
+  "generated_at": "2026-12-21T00:29:52.910Z",
+  "items": [
+    {
+      "key": "ctgov:NCT04411628",
+      "kind": "ctgov_trial",
+      "company_id": "abcellera",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT04411628",
+      "application_number": null,
+      "title": "A Study of LY3819253 (LY-CoV555) in Participants Hospitalized for COVID-19",
+      "sponsor": "Eli Lilly and Company",
+      "collaborators": [
+        "AbCellera Biologics Inc."
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "LY3819253",
+        "Placebo"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT04411628"
+    },
+    {
+      "key": "ctgov:NCT04427501",
+      "kind": "ctgov_trial",
+      "company_id": "abcellera",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT04427501",
+      "application_number": null,
+      "title": "A Study of LY3819253 (LY-CoV555) and LY3832479 (LY-CoV016) in Participants With Mild to Moderate COVID-19 Illness",
+      "sponsor": "Eli Lilly and Company",
+      "collaborators": [
+        "AbCellera Biologics Inc.",
+        "Shanghai Junshi Bioscience Co., Ltd."
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "LY3819253",
+        "LY3832479",
+        "LY3853113",
+        "Placebo"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT04427501"
+    },
+    {
+      "key": "ctgov:NCT04497987",
+      "kind": "ctgov_trial",
+      "company_id": "abcellera",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT04497987",
+      "application_number": null,
+      "title": "A Study of LY3819253 (LY-CoV555) and LY3832479 (LY-CoV016) in Preventing SARS-CoV-2 Infection and COVID-19 in Nursing Home Residents and Staff",
+      "sponsor": "Eli Lilly and Company",
+      "collaborators": [
+        "National Institute of Allergy and Infectious Diseases (NIAID)",
+        "AbCellera Biologics Inc.",
+        "Shanghai Junshi Bioscience Co., Ltd."
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Bamlanivimab",
+        "Placebo",
+        "Etesevimab"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT04497987"
+    },
+    {
+      "key": "ctgov:NCT04634409",
+      "kind": "ctgov_trial",
+      "company_id": "abcellera",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT04634409",
+      "application_number": null,
+      "title": "A Study of Immune System Proteins in Participants With Mild to Moderate COVID-19 Illness",
+      "sponsor": "Eli Lilly and Company",
+      "collaborators": [
+        "AbCellera Biologics Inc.",
+        "Shanghai Junshi Bioscience Co., Ltd.",
+        "GlaxoSmithKline",
+        "Vir Biotechnology, Inc."
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Bamlanivimab",
+        "Etesevimab",
+        "Placebo",
+        "VIR-7831",
+        "Bebtelovimab"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT04634409"
+    },
+    {
+      "key": "ctgov:NCT04701658",
+      "kind": "ctgov_trial",
+      "company_id": "abcellera",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT04701658",
+      "application_number": null,
+      "title": "A Real World Study of Bamlanivimab in Participants With Mild-to-Moderate Coronavirus Disease 2019 (COVID-19)",
+      "sponsor": "Eli Lilly and Company",
+      "collaborators": [
+        "AbCellera Biologics Inc."
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Bamlanivimab"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT04701658"
+    },
+    {
+      "key": "ctgov:NCT02793960",
+      "kind": "ctgov_trial",
+      "company_id": "bpgbio",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT02793960",
+      "application_number": null,
+      "title": "Topical BPM31510 3.0% Cream in Patients With Epidermolysis Bullosa",
+      "sponsor": "Shasa Hu",
+      "collaborators": [
+        "BPGbio"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "topical BPM31510 3.0% Cream"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT02793960"
+    },
+    {
+      "key": "ctgov:NCT07489287",
+      "kind": "ctgov_trial",
+      "company_id": "generate",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT07489287",
+      "application_number": null,
+      "title": "GB-5267 for the Treatment Platinum-Resistant Ovarian, Peritoneal, or Fallopian Tube Cancer",
+      "sponsor": "Roswell Park Cancer Institute",
+      "collaborators": [
+        "Generate Biomedicines"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "status": "RECRUITING",
+      "interventions": [
+        "GB-5267 - IV only",
+        "GB-5267 -Combined IV and IP Infusion"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT07489287"
+    },
+    {
+      "key": "ctgov:NCT06334419",
+      "kind": "ctgov_trial",
+      "company_id": "healx",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT06334419",
+      "application_number": null,
+      "title": "Placebo-Controlled, Single-Dose Challenge Study of Gaboxadol in Adult Males With Fragile X Syndrome (FXS)",
+      "sponsor": "Craig Erickson",
+      "collaborators": [
+        "Healx Limited"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Gaboxadol",
+        "Placebo"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT06334419"
+    },
+    {
+      "key": "ctgov:NCT07725380",
+      "kind": "ctgov_trial",
+      "company_id": "healx",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT07725380",
+      "application_number": null,
+      "title": "Domatinostat With Sirolimus for Relapsed, Refractory Sarcoma and Osteosarcoma",
+      "sponsor": "H. Lee Moffitt Cancer Center and Research Institute",
+      "collaborators": [
+        "National Pediatric Cancer Foundation",
+        "Healx USA, Inc"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "status": "RECRUITING",
+      "interventions": [
+        "Domatinostat",
+        "Sirolimus"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT07725380"
+    },
+    {
+      "key": "ctgov:NCT00039780",
+      "kind": "ctgov_trial",
+      "company_id": "lantern",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT00039780",
+      "application_number": null,
+      "title": "Evaluation of BNP7787 for the Prevention of Neurotoxicity in Metastatic Breast Cancer Patients Receiving Weekly Paclitaxel",
+      "sponsor": "BioNumerik Pharmaceuticals, Inc.",
+      "collaborators": [
+        "Lantern Pharma Inc. became Sponsor of Tavocept (BNP7787) IND 051014 as of March 26, 2019."
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "BNP7787",
+        "Placebo"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT00039780"
+    },
+    {
+      "key": "ctgov:NCT00966914",
+      "kind": "ctgov_trial",
+      "company_id": "lantern",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT00966914",
+      "application_number": null,
+      "title": "Phase 3 Study of Tavocept Versus Placebo in Patients With Newly Diagnosed or Relapsed Advanced Primary Adenocarcinoma of the Lung Treated With Docetaxel or Paclitaxel Plus Cisplatin",
+      "sponsor": "BioNumerik Pharmaceuticals, Inc.",
+      "collaborators": [
+        "Lantern Pharma Inc. became Sponsor of Tavocept (BNP7787) IND 051014 as of March 26, 2019."
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Tavocept(BNP7787) in combination with cisplatin and either docetaxel or paclitaxel",
+        "Placebo in combination with cisplatin and docetaxel or paclitaxel"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT00966914"
+    },
+    {
+      "key": "ctgov:NCT03643107",
+      "kind": "ctgov_trial",
+      "company_id": "lantern",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT03643107",
+      "application_number": null,
+      "title": "Irofulven in AR-targeted and Docetaxel-Pretreated mCRPC Patients With Drug Response Predictor (DRP®)",
+      "sponsor": "Allarity Therapeutics",
+      "collaborators": [
+        "Smerud Medical Research International AS",
+        "Lantern Pharma Inc."
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "Irofulven",
+        "Prednisolone 10 mg"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT03643107"
+    },
+    {
+      "key": "ctgov:NCT02876796",
+      "kind": "ctgov_trial",
+      "company_id": "nimbus",
+      "match_reason": "collaborator matches alias (partner-sponsored?)",
+      "nct_id": "NCT02876796",
+      "application_number": null,
+      "title": "Study to Evaluate the Pharmacodynamic Effects of a Single Oral Dose of GS-0976 (NDI-010976) in Healthy Adult Subjects",
+      "sponsor": "Gilead Sciences",
+      "collaborators": [
+        "Nimbus Apollo"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "status": "COMPLETED",
+      "interventions": [
+        "GS-0976",
+        "Placebo",
+        "1-13C acetate",
+        "Fructose solution"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT02876796"
+    },
+    {
+      "key": "ctgov:NCT07359820",
+      "kind": "ctgov_trial",
+      "company_id": "relay",
+      "match_reason": "trial of tracked partnered asset relay-lirafugratinib-rly-4008",
+      "nct_id": "NCT07359820",
+      "application_number": null,
+      "title": "A Study of Lirafugratinib in Non-CCA Solid Tumors With FGFR2 Fusion or Rearrangement",
+      "sponsor": "Elevar Therapeutics",
+      "collaborators": [],
+      "phases": [
+        "PHASE2"
+      ],
+      "status": "RECRUITING",
+      "interventions": [
+        "Lirafugratinib"
+      ],
+      "first_seen": "2026-12-21",
+      "source_url": "https://clinicaltrials.gov/study/NCT07359820"
+    }
+  ]
+}

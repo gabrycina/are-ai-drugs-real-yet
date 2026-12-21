@@ -1,0 +1,22 @@
+name: Dispute or submit a receipt
+description: Correct a row or add a missing drug, trial or funding figure. A source is required.
+title: "[Receipt] "
+labels: [receipt]
+body:
+  - type: input
+    id: company
+    attributes: { label: Company }
+    validations: { required: true }
+  - type: input
+    id: receipt
+    attributes:
+      label: NCT ID or official URL
+      description: A ClinicalTrials.gov ID, FDA page, SEC filing, company press release or peer-reviewed paper.
+      placeholder: NCT01234567 or https://...
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      placeholder: "The site says X. The source above says Y."
+    validations: { required: true }

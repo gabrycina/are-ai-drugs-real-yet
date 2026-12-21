@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { BASELINE_MILESTONES } from "@/lib/derive";
+import { SITE } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Methodology", description: "What counts, what does not, and how every number is computed." };
+
+export default function Methodology() {
+  return (
+    <div className="prose max-w-3xl py-12">
+      <h1 className="font-serif text-4xl font-semibold">Methodology</h1>
+      <p className="mt-4 text-lg text-muted">Every number here is computed from public files by published rules. If a fact has no source, it is left blank.</p>
+
+      <h2>Who is tracked</h2>
+      <p>Companies that present AI or large-scale computation as the core of how they find or design drugs. The default view shows all of them. The cohort switch separates companies founded in 2020 or earlier, which have had at least six years to reach patients, from those founded since.</p>
+      <p>Inclusion is a judgement. A company being listed does not mean its drugs were designed by AI; that is what the attribution tag is for.</p>
+
+      <h2>How a stage is decided</h2>
+      <ul>
+        <li>An asset&rsquo;s stage is the most advanced phase among its registered trials that have <strong>started</strong>. Trials that are withdrawn or not yet recruiting do not count.</li>
+        <li><strong>Approved</strong> requires an FDA application on record at openFDA, matched by exact drug name and held by the company or its named partner. Approvals only outside the US are not yet counted.</li>
+        <li><strong>Discontinued</strong> requires a published source saying development ended. A terminated trial alone is not enough.</li>
+        <li>A company&rsquo;s highest stage ignores discontinued assets. A company with no registered trial shows as Preclinical, which can also mean its work is undisclosed.</li>
+        <li>Out-licensed drugs stay with the company that originated them, with the partner named.</li>
+      </ul>
+
+      <h2>AI attribution</h2>
+      <div className="overflow-x-auto">
+        <table>
+          <tbody>
+            <tr><th>De Novo / Generative AI</th><td>The molecule itself was proposed by a generative model, then optimised.</td></tr>
+            <tr><th>AI-Assisted / Physics+ML</th><td>People designed the molecule with material help from simulation or machine-learning predictions.</td></tr>
+            <tr><th>AI Target-ID / Repurposed</th><td>AI chose the target, disease or patients. The molecule was found conventionally or already existed.</td></tr>
+            <tr><th>In-Licensed / Acquired</th><td>The molecule came from another organisation. AI may guide development, but did not create it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4">No registry records how a drug was designed, so this tag is always a human judgement. Tags marked <strong>provisional</strong> are the company&rsquo;s usual approach applied as a default and have not been checked drug by drug.</p>
+
+      <h2>Funding</h2>
+      <p>A figure appears only with a source and date, and reflects what that source says. Sources count differently: some are rounded, some leave out IPO proceeds, some come from data aggregators. The total adds up only the companies with a sourced figure, so it understates the field.</p>
+
+      <h2>Verification levels</h2>
+      <ul>
+        <li><strong>API-Verified:</strong> linked to at least one trial that the daily sync re-reads from ClinicalTrials.gov.</li>
+        <li><strong>Curated Receipt:</strong> backed by a published source, with no registry record found.</li>
+      </ul>
+
+      <h2>The pharma baseline</h2>
+      <p>New drugs commonly take around 10 to 13 years from discovery to approval. The optional overlay marks where a typical programme would be at each company&rsquo;s age, using these rounded assumptions:</p>
+      <div className="overflow-x-auto">
+        <table>
+          <thead><tr><th>Stage</th><th>Years from start</th></tr></thead>
+          <tbody>{BASELINE_MILESTONES.map((m) => <tr key={m.stage}><td>{m.stage}</td><td className="num">{m.years}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="mt-4">Read it as context, not a score. It describes programmes that succeed, while most do not. Companies often start their first drug years after founding, or license one that is already part-way there.</p>
+
+      <h2>What updates by itself</h2>
+      <p>Each day at 06:00 UTC a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
+      <p>Company status, funding, discontinuations and attribution are maintained by hand and can lag.</p>
+
+      <h2>Corrections</h2>
+      <p>Use <strong>Submit a receipt</strong> on any company with a trial ID or official link, or reply to <a className="link" href={SITE.x}>{SITE.handle}</a> on X. Accepted corrections are visible in the <a className="link" href={`${SITE.repo}/commits/main/data`}>edit history</a>.</p>
+    </div>
+  );
+}
