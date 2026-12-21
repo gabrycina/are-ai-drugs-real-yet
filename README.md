@@ -48,7 +48,7 @@ npm run curate -- add-receipt --company x --name Y --stage "Phase 1" --indicatio
 
 ## Deploy
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new). No build settings or environment variables are needed. With a custom domain, set `NEXT_PUBLIC_SITE_URL` to it so share cards and feeds use the right address.
+1. Import the repository at [vercel.com/new](https://vercel.com/new). No build settings or environment variables are needed. With a custom domain, set `NEXT_PUBLIC_SITE_URL` to it so share cards and feeds use the right address. For analytics, set the two PostHog values in `.env.example` and turn on cookieless mode in the PostHog project, which otherwise drops every event.
 2. In GitHub, check that Actions is enabled. No secrets are needed: both APIs are public and the workflow uses the built-in token.
 3. If you protect `main`, allow GitHub Actions to push to it, or the daily commit will fail.
 4. Run the sync once by hand: Actions, Daily sync, Run workflow. Its commit triggers a Vercel deploy.

@@ -59,6 +59,9 @@ export default function Methodology() {
       <p>Each day at 06:00 UTC a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
       <p>Company status, funding, discontinuations and attribution are maintained by hand and can lag.</p>
 
+      <h2>Privacy</h2>
+      <p>Visits, clicks and shares are counted with <a className="link" href="https://posthog.com">PostHog</a>, on servers in the EU. It sets no cookies and stores nothing on your device.</p>
+
       <h2>Corrections</h2>
       <p>Use <strong>Dispute</strong> on any company with a trial ID or official link, or reply to <a className="link" href={SITE.x}>{SITE.handle}</a> on X. Accepted corrections are visible in the <a className="link" href={`${SITE.repo}/commits/main/data`}>edit history</a>.</p>
     </div>

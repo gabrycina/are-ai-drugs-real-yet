@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { track } from "@/lib/track";
 
 const X = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
 const LINKEDIN = "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z";
@@ -17,6 +18,7 @@ export function Share({ url, text, className = "" }: { url: string; text: string
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(url);
+    track("shared", { how: "copy", url });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -25,11 +27,11 @@ export function Share({ url, text, className = "" }: { url: string; text: string
     <div role="group" aria-label="Share" className={`flex gap-2 ${className}`}>
       {sheet ? (
         // Closing the sheet rejects the promise, which is not an error.
-        <button className="capsule flex-1" onClick={() => navigator.share({ url, text }).catch(() => {})}><Icon d={SEND} />Share</button>
+        <button className="capsule flex-1" onClick={() => navigator.share({ url, text }).then(() => track("shared", { how: "sheet", url })).catch(() => {})}><Icon d={SEND} />Share</button>
       ) : (
         <>
-          <a className="capsule" target="_blank" rel="noopener" href={`https://x.com/intent/post?${new URLSearchParams({ text, url })}`}><Icon d={X} />Post</a>
-          <a className="capsule" target="_blank" rel="noopener" href={`https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}`}><Icon d={LINKEDIN} />LinkedIn</a>
+          <a className="capsule" target="_blank" rel="noopener" onClick={() => track("shared", { how: "x", url })} href={`https://x.com/intent/post?${new URLSearchParams({ text, url })}`}><Icon d={X} />Post</a>
+          <a className="capsule" target="_blank" rel="noopener" onClick={() => track("shared", { how: "linkedin", url })} href={`https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url })}`}><Icon d={LINKEDIN} />LinkedIn</a>
           <button className="capsule w-11 px-0" title="Copy link" onClick={copy}><Icon d={copied ? CHECK : LINK} /><span className="sr-only" aria-live="polite">{copied ? "Copied" : "Copy link"}</span></button>
         </>
       )}

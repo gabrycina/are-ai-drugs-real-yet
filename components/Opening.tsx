@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import { SHELVES, type Drug } from "@/lib/view";
 
 const LAST = SHELVES.length - 1;
@@ -38,6 +39,7 @@ export function Opening({ drugs, hrefFor, children, share, figures }: { drugs: D
       if (!e.isIntersecting) return setOpen(0); // the counts wait at the start, not on the answer
       seen.disconnect();
       sessionStorage.setItem(SEEN, "1");
+      track("reached_data");
       el.dataset.ready = "";
       stop = drop(el, setOpen);
     }, { threshold: 0.35 });
