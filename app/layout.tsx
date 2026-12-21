@@ -6,7 +6,7 @@ import { stamp } from "@/lib/view";
 import "./fonts.css";
 import "./globals.css";
 
-const PRELOAD = ["plex-mono-core.cbe3f44f.woff2", "source-sans-core.1129b3e2.woff2", "source-serif-core.ecd45ad8.woff2"];
+const PRELOAD = ["plex-mono-core.89ff467b.woff2", "source-sans-core.4b333ee8.woff2", "source-serif-core.386d7a77.woff2"];
 
 export const viewport: Viewport = { themeColor: "#fdfefe", colorScheme: "light" };
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link className="tap hover:text-link" href="/methodology">Methodology</Link>
             </nav>
             <p className="py-2 text-sm text-muted lg:ml-auto">
-              Last synced via ClinicalTrials.gov API <time className="num whitespace-nowrap" dateTime={sync.last_synced_at}>{stamp(sync.last_synced_at)}</time>
+              Last synced via ClinicalTrials.gov API <time className="num ml-1 whitespace-nowrap" dateTime={sync.last_synced_at}>{stamp(sync.last_synced_at)}</time>
             </p>
           </div>
         </header>

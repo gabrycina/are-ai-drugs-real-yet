@@ -49,7 +49,7 @@ export function toRow(c: Company, assets: Asset[]): Row {
     modalities: [...new Set([c.ai_modality_focus, ...own.map((a) => a.modality)])],
     approved: approved.length,
     generativeApproved: approved.filter((a) => a.ai_attribution === "De Novo / Generative AI").length,
-    search: fold([c.name, c.ticker, c.hq_country, ...own.flatMap((a) => [a.name, ...a.aliases, a.indication, a.partner, ...a.nct_ids])]
+    search: fold([c.name, c.ticker, c.hq_country, ...own.flatMap((a) => [a.name, ...a.aliases, a.indication, a.therapeutic_area, a.partner, ...a.nct_ids])]
       .filter(Boolean).join(" ")),
   };
 }

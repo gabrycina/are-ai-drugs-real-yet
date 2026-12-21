@@ -96,11 +96,12 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
           </p>
         )}
 
+        {shown.length === 0 ? <p className="border-t border-ink py-10">No companies match.</p> : (
         <table className="w-full text-left">
           <thead className="border-b border-ink text-sm text-muted">
             <tr>
               <SortHead k="name" view={view} update={update}>Company</SortHead>
-              <SortHead k="stage" view={view} update={update} className="w-36 sm:w-56">Stage</SortHead>
+              <SortHead k="stage" view={view} update={update} className="w-28 min-[360px]:w-36 sm:w-56">Stage</SortHead>
               <th scope="col" className="hidden pr-6 font-normal md:table-cell">Lead drug</th>
               <SortHead k="assets" view={view} update={update} className="hidden text-right sm:table-cell">Drugs</SortHead>
               <SortHead k="founded" view={view} update={update} className="hidden text-right lg:table-cell">Founded</SortHead>
@@ -111,7 +112,7 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
           <tbody>
             {shown.map((r) => (
               <tr key={r.id} className="relative border-b border-rule align-top transition-colors hover:bg-rule/30">
-                <th scope="row" className="py-3 pr-4 font-normal">
+                <th scope="row" className="py-3 pr-4 font-normal max-[359px]:wrap-anywhere">
                   <CompanyLink row={r} view={view} />
                   <span className="block text-sm text-muted">{r.country}, {r.status}</span>
                 </th>
@@ -129,7 +130,7 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
             ))}
           </tbody>
         </table>
-        {shown.length === 0 && <p className="py-10 text-muted">No companies match. <button className="btn link" onClick={clear}>Clear filters</button></p>}
+        )}
       </section>
     </>
   );

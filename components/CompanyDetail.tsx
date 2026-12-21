@@ -25,7 +25,7 @@ export function CompanyDetail({ company: c, assets }: { company: Company; assets
           <div key={label}><dt className="text-sm text-muted">{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
-      <div className="mt-4 space-y-1 text-sm text-muted">
+      <div className="space-y-1 pt-4 text-sm text-muted empty:hidden">
         {(c.status_note || c.notes) && (
           <p>{c.status_note && `${c.status_note}. `}{c.notes} {c.status_source_url && <a className="link" href={c.status_source_url}>Source</a>}</p>
         )}

@@ -53,6 +53,14 @@ test("every company is found by its name, in any case and without accents", () =
   }
 });
 
+test("every drug is found by its name, alias, disease area, condition and trial number", () => {
+  for (const a of assets) {
+    for (const q of [a.name, ...a.aliases, a.therapeutic_area, a.indication, ...a.nct_ids]) {
+      assert.ok(selectRows(rows, { ...DEFAULT_VIEW, q }).some((r) => r.id === a.company_id), `"${q}" does not find ${a.company_id}`);
+    }
+  }
+});
+
 test("filtering and sorting never invent, repeat or misplace a company", () =>
   check(view, (v) => {
     const shown = selectRows(rows, v);

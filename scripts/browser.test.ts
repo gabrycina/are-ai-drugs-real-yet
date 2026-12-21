@@ -49,7 +49,7 @@ const closed = (p: Page) => p.waitForSelector("dialog", { state: "detached" });
 const focused = (p: Page) => p.evaluate(() => document.activeElement?.textContent ?? "");
 const total = companies.length;
 
-describe("site", { concurrency: 4 }, () => {
+describe("site", { concurrency: 3 }, () => {
   test("search is kept in the address, through refresh, open and close", () =>
     visit("/", async (p) => {
       await p.locator("input[type=search]").pressSequentially("zasocitinib");
@@ -137,10 +137,10 @@ describe("site", { concurrency: 4 }, () => {
 
   for (const width of [320, 390, 768, 1440]) {
     test(`${width}px: nothing overflows, jumps or is too small to tap`, async () => {
-      for (const path of ["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"]) {
+      await Promise.all(["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"].map(async (path) => {
         const context = { viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 1000 };
         await visit(path, async (p) => {
-          const r = await p.evaluate(async () => {
+          const r = await p.evaluate(async (width) => {
             const shift = await new Promise<number>((done) => {
               let sum = 0;
               new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
@@ -151,13 +151,18 @@ describe("site", { concurrency: 4 }, () => {
               // Links inside a sentence and links stretched over a row are exempt.
               return box.height > 0 && box.height < 44 && css.display !== "inline" && getComputedStyle(e, "::after").position !== "absolute";
             });
-            return { shift, overflow: document.documentElement.scrollWidth - innerWidth, small: small.map((e) => e.textContent) };
-          });
+            // Compared with the screen, not innerWidth: phones widen innerWidth to fit overflowing content.
+            const overflow = document.documentElement.scrollWidth - width;
+            const drawer = document.querySelector("dialog")?.getBoundingClientRect();
+            const cut = drawer ? Math.max(-drawer.left, drawer.right - width) : 0;
+            return { shift, overflow, cut, small: small.map((e) => e.textContent) };
+          }, width);
           assert.ok(r.overflow <= 0, `${path} overflows by ${r.overflow}px`);
+          assert.ok(r.cut <= 0, `${path} drawer is cut off by ${r.cut}px`);
           assert.deepEqual(r.small, [], path);
           assert.ok(r.shift < 0.01, `${path} shifts by ${r.shift}`);
         }, context);
-      }
+      }));
     });
   }
 });
