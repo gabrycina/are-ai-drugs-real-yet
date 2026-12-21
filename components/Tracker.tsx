@@ -164,11 +164,11 @@ function Figure({ value, label }: { value: string; label: string }) {
 function StageBar({ counts }: { counts: Record<StageBucket, number> }) {
   return (
     <figure className="mt-6">
+      <p className="mb-2 text-sm text-muted">Companies by highest stage</p>
       <div className="flex h-8 gap-0.5" aria-hidden>
         {STAGE_BUCKETS.map((b) => counts[b] > 0 && <div key={b} title={`${b}: ${counts[b]}`} className={`${BUCKET_BG[b]} min-w-1`} style={{ flexGrow: counts[b], flexBasis: 0 }} />)}
       </div>
       <figcaption>
-        <span className="sr-only">Companies by highest stage</span>
         <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
           {STAGE_BUCKETS.map((b) => (
             <li key={b} className="flex items-center gap-2"><span aria-hidden className={`${BUCKET_BG[b]} size-3`} />{b} <span className="num">{counts[b]}</span></li>

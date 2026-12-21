@@ -27,10 +27,9 @@ const fonts = Promise.all([font("SourceSerif4-SemiBold.ttf"), font("SourceSans3-
 export async function GET(req: NextRequest) {
   const row = rows.find((r) => r.id === req.nextUrl.searchParams.get("company"));
   const s = summarize(rows);
-  const own = assets.filter((a) => a.company_id === row?.id);
-  const counts: Record<StageBucket, number> = row
-    ? (Object.fromEntries(STAGE_BUCKETS.map((b) => [b, own.filter((a) => bucketOf(a.stage) === b).length])) as Record<StageBucket, number>)
-    : s.stages;
+  // Always drugs, as in the headline. The home page's bar of companies is labelled as such.
+  const own = row ? assets.filter((a) => a.company_id === row.id) : assets;
+  const counts = Object.fromEntries(STAGE_BUCKETS.map((b) => [b, own.filter((a) => bucketOf(a.stage) === b).length])) as Record<StageBucket, number>;
   const stats = row
     ? [[row.stage, "Highest stage"], [String(row.assets), row.assets === 1 ? "Drug" : "Drugs"], [String(row.trials), row.trials === 1 ? "Registered trial" : "Registered trials"]]
     : [[String(s.companies), "Companies"], [usd(s.capital), `Capital, ${s.funded} sourced`], [String(s.generativeApproved), "Generative-AI approvals"]];
