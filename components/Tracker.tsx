@@ -2,7 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useSyncExternalStore } from "react";
 import { ATTRIBUTIONS, MODALITIES } from "@/lib/constants";
 import { STAGE_BUCKETS, baselineStageAt } from "@/lib/derive";
 import { COHORTS, disputeUrl } from "@/lib/site";
@@ -108,9 +108,15 @@ export function Tracker({ rows, drugs, year, share }: { rows: Row[]; drugs: Drug
           <tbody>
             {shown.map((r) => (
               <tr key={r.id} className="relative border-b border-rule align-top transition-colors hover:bg-rule/30">
-                <th scope="row" className="py-3 pr-4 font-normal max-[359px]:wrap-anywhere">
-                  <CompanyLink row={r} view={view} />
-                  <span className="block text-sm text-muted">{r.country}, {r.status}</span>
+                <th scope="row" className="py-3 pr-4 font-normal max-sm:wrap-anywhere">
+                  <div className="flex gap-2 max-[359px]:flex-col max-[359px]:gap-1 sm:gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already the size it is shown at */}
+                    <img src={`/logos/${r.id}.webp`} alt="" width={32} height={32} loading="lazy" className="logo mt-0.5 size-6 sm:mt-1 sm:size-8" />
+                    <div className="min-w-0">
+                      <CompanyLink row={r} view={view} />
+                      <span className="block text-sm text-muted">{r.country}, {r.status}</span>
+                    </div>
+                  </div>
                 </th>
                 <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} />{r.lead && <p className="mt-1 text-sm text-muted lg:hidden">Designed by {r.lead.designer}{!r.lead.checked && " (unchecked)"}</p>}</td>
                 <td className="hidden max-w-xs py-3 pr-6 md:table-cell">
@@ -141,7 +147,7 @@ function CompanyLink({ row, view }: { row: Row; view: View }) {
   return (
     <Link href={href} prefetch={false} scroll={false} onPointerEnter={prefetch} onFocus={prefetch}
       className="font-semibold after:absolute after:inset-0 hover:text-link">
-      {row.name}<Pending />
+      {row.name.split(/(?<=:)/).map((part) => <Fragment key={part}>{part}<wbr /></Fragment>)}<Pending />
     </Link>
   );
 }

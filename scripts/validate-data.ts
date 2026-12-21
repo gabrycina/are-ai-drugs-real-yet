@@ -65,6 +65,7 @@ if (companies && assets) {
   for (const c of companies) {
     const derived = deriveCompanyStage(assets.filter((a) => a.company_id === c.id));
     if (derived !== c.highest_stage) errors.push(`companies.json ${c.id}: highest_stage ${c.highest_stage} but rules derive ${derived}`);
+    if (!existsSync(join("public", "logos", `${c.id}.webp`))) errors.push(`companies.json ${c.id}: no logo at public/logos/${c.id}.webp`);
   }
   if (changelog) {
     for (const e of changelog) {

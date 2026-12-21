@@ -221,10 +221,10 @@ describe("site", { concurrency: 3 }, () => {
       await closed(p);
       await p.getByRole("checkbox").focus();
       await p.keyboard.press("Space");
-      assert.match(p.url(), /baseline=1/);
+      await p.waitForURL(/baseline=1/);
       await p.getByRole("button", { name: "Funding" }).focus();
       await p.keyboard.press("Enter");
-      assert.match(p.url(), /sort=funding/);
+      await p.waitForURL(/sort=funding/);
     }));
 
   test("without JavaScript the table and company pages still read and link", async () => {
