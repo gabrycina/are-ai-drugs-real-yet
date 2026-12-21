@@ -114,7 +114,7 @@ export function Opening({ drugs, hrefFor, children, share, figures }: { drugs: D
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:mt-6">
         {children}
         {/* Arrives with the last pill, when the question has just been answered. */}
-        <div className="landing max-sm:w-full" inert={open < LAST}>{share}</div>
+        <div className="landing max-sm:w-full" data-waiting={open < LAST || undefined}>{share}</div>
       </div>
       {figures}
     </section>
