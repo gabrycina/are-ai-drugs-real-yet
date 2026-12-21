@@ -80,6 +80,17 @@ export function summarize(rows: Row[]) {
   };
 }
 
+/** The post people start from. The same figures as the page, in the same words. */
+export function shareText(rows: Row[]): string {
+  const s = summarize(rows);
+  return `Are AI drugs real yet?\n\n${s.drugs} drugs\n${s.approved} approved\n${s.generativeApproved} AI-designed approvals`;
+}
+
+export function companyShareText(r: Row): string {
+  const lead = r.lead && `${r.lead.name}\nDesigned by ${r.lead.designer}${r.lead.checked ? "" : " (unchecked)"}`;
+  return [`${r.name}\n`, `Highest stage: ${r.stage}`, lead].filter(Boolean).join("\n");
+}
+
 const SORT_VALUE: Record<SortKey, (r: Row) => string | number | null> = {
   name: (r) => r.name.toLowerCase(),
   stage: (r) => STAGE_RANK[r.stage],

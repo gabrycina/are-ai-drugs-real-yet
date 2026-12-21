@@ -35,7 +35,7 @@ function useView(): [View, (patch: Partial<View>) => void] {
   return [view, update];
 }
 
-export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; year: number }) {
+export function Tracker({ rows, drugs, year, share }: { rows: Row[]; drugs: Drug[]; year: number; share: React.ReactNode }) {
   const [view, update] = useView();
   const s = useMemo(() => summarize(rows.filter((r) => inCohort(r, view.cohort))), [rows, view.cohort]);
   const inScene = useMemo(() => drugs.filter((d) => inCohort(d, view.cohort)), [drugs, view.cohort]);
@@ -45,7 +45,7 @@ export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; yea
 
   return (
     <>
-      <Opening drugs={inScene} hrefFor={(id) => viewUrl(view, `/company/${id}`)} figures={
+      <Opening drugs={inScene} hrefFor={(id) => viewUrl(view, `/company/${id}`)} share={share} figures={
         <dl aria-label="Key figures" className="mt-16 grid grid-cols-3 gap-x-4 sm:gap-x-6">
           <Figure value={String(s.companies)} label="Companies" />
           <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} sourced`} />

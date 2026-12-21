@@ -119,8 +119,21 @@ describe("site", { concurrency: 3 }, () => {
       await scene();
       await p.waitForTimeout(300);
       assert.equal(await moving(), false, "it should not replay on a second visit");
-      await p.getByRole("button", { name: "Replay" }).click();
-      assert.equal(await moving(), true);
+    }));
+
+  test("sharing starts from the page's own figures, for the site and for a company", () =>
+    visit("/", async (p) => {
+      const post = (within: string) => p.locator(within).getByRole("link", { name: "Post" });
+      const sent = async (within: string) => new URL((await post(within).getAttribute("href"))!).searchParams;
+      assert.ok((await sent(".depths")).get("text")!.includes(`${drugs.length} drugs`));
+      await p.goto(`${BASE}/company/relay`);
+      const company = await sent("dialog");
+      assert.match(company.get("text")!, /^Relay Therapeutics\n[^]*Approved[^]*Designed by people/);
+      assert.match(company.get("url")!, /\/company\/relay$/);
+      await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await p.locator("dialog").getByRole("button", { name: "Copy link" }).click();
+      await p.getByRole("button", { name: "Copied" }).waitFor();
+      assert.equal(await p.evaluate(() => navigator.clipboard.readText()), company.get("url"));
     }));
 
   test("with reduced motion the film is a still and the scene is simply there", () =>
@@ -130,7 +143,7 @@ describe("site", { concurrency: 3 }, () => {
       assert.ok(await p.getByRole("heading", { level: 1 }).isVisible());
       assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
       assert.ok(await p.locator(".scene .pill").last().isVisible());
-      assert.equal(await p.getByRole("button", { name: "Replay" }).isVisible(), false);
+      assert.ok(await p.locator(".landing").getByRole("link", { name: "Post" }).isVisible());
     }, { reducedMotion: "reduce" }));
 
   test("search is kept in the address, through refresh, open and close", () =>
