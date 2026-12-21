@@ -101,7 +101,8 @@ p.film-title { font-size: 1.75rem; letter-spacing: -0.03em; max-width: none; }
   .film { height: 480svh; }
   .film-stage { position: sticky; top: 0; height: 100svh; }
   .film-title, p.film-title { grid-area: 1 / 1; max-width: 13ch; font-size: clamp(3.25rem, min(10.2vw, 21svh), 13rem); letter-spacing: -0.05em; will-change: opacity, transform; }
-  p.film-title { opacity: 0; }
+  /* The question sits mid-screen. Later titles sit just under the drug, which would otherwise hide letters. */
+  p.film-title { opacity: 0; translate: 0 9svh; }
 }
 /* The header lies over the film. The site name would repeat the title right below it. */
 html:not([data-direct]) body:has(.film) {

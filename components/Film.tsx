@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { RESTS, clamp, glide, pace, painter } from "@/lib/film";
 
 /** The argument for this site, one line per scene. The answer belongs to the data below, not here. */
-const TITLES = ["Are AI drugs real yet?", "AI can design a molecule.", "Only trials show if it works.", "So we follow the trials."];
+const TITLES = ["Are AI drugs real yet?", "AI can design a molecule", "Only trials show if it works", "So we follow the trials"];
 /** When each title fades in and out, as a share of the film. Each window surrounds that title's rest. */
 const TIMES = [[-1, -0.9, 0.12, 0.2], [0.23, 0.31, 0.43, 0.51], [0.55, 0.62, 0.71, 0.78], [0.84, 0.91, 2, 3]];
 
