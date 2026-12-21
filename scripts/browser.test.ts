@@ -101,8 +101,9 @@ describe("site", { concurrency: 3 }, () => {
   test("the opening drop ends on the true counts, plays once, and its pills open companies", () =>
     visit("/", async (p) => {
       const scene = () => p.locator(".scene").evaluate((e) => e.scrollIntoView({ block: "center" }));
-      await scene();
       const counts = () => p.locator(".shelf .num").allTextContents();
+      assert.deepEqual(await counts(), [String(drugs.length), "0", "0", "0", "0"], "the answer should not show before the drop");
+      await scene();
       const moving = () => p.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       await p.waitForFunction(() => document.querySelector(".scene")?.getAttribute("data-ready") === "" && document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
@@ -236,7 +237,9 @@ describe("site", { concurrency: 3 }, () => {
       await Promise.all(["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"].map(async (path) => {
         const context = { viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 1000 };
         await visit(path, async (p) => {
+          if (path.startsWith("/company")) await opened(p);
           const r = await p.evaluate(async (width) => {
+            await Promise.all(document.querySelector("dialog")?.getAnimations().map((a) => a.finished) ?? []); // measured at rest, not mid-slide
             const shift = await new Promise<number>((done) => {
               let sum = 0;
               new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });

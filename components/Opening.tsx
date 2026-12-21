@@ -35,7 +35,7 @@ export function Opening({ drugs, hrefFor, children, share, figures }: { drugs: D
     let stop = () => {};
     // The film comes first, so the drop waits until its shelves are on screen.
     const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting) return setOpen(0); // the counts wait at the start, not on the answer
       seen.disconnect();
       sessionStorage.setItem(SEEN, "1");
       el.dataset.ready = "";
