@@ -252,5 +252,4 @@ export const SyncStateFile = z
     openfda_last_updated: z.string().nullable(),
   })
   .strict();
-export type SyncState = z.infer<typeof SyncStateFile>;
 

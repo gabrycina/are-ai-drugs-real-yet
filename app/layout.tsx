@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link className="tap hover:text-link" href="/methodology">Methodology</Link>
             </nav>
             <p className="py-2 text-sm text-muted lg:ml-auto">
-              Last synced via ClinicalTrials.gov API <time className="num ml-1 whitespace-nowrap" dateTime={sync.last_synced_at}>{stamp(sync.last_synced_at)}</time>
+              <span className="mr-1">Last synced via ClinicalTrials.gov API</span> <time className="num whitespace-nowrap" dateTime={sync.last_synced_at}>{stamp(sync.last_synced_at)}</time>
             </p>
           </div>
         </header>
