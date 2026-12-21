@@ -31,7 +31,7 @@ Schemas are in `lib/schema.ts`. Stage rules are in `lib/derive.ts`. Never edit `
 
 Every company has its own page at `/company/<id>`. Short links like `/?company=insilico` redirect there. Table filters live in the address, so any view can be shared.
 
-Fonts are subsets of Source Sans 3, Source Serif 4 and IBM Plex Mono (SIL Open Font License). `public/fonts` serves the site and `assets` serves the share cards.
+Fonts are subsets of Instrument Sans, Source Sans 3 and IBM Plex Mono (SIL Open Font License). `public/fonts` serves the site and `assets` serves the share cards.
 
 ## Review new matches
 

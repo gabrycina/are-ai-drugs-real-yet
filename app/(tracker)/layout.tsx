@@ -7,7 +7,7 @@ export default function TrackerLayout({ children }: { children: React.ReactNode 
   return (
     <>
       <Film />
-      <div><Tracker rows={rows} drugs={drugs} year={Number(sync.last_synced_at.slice(0, 4))} /></div>
+      <Tracker rows={rows} drugs={drugs} year={Number(sync.last_synced_at.slice(0, 4))} />
       {children}
     </>
   );

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { SHELVES, headline, verdict, type Drug } from "@/lib/view";
+import { SHELVES, type Drug } from "@/lib/view";
 
-const COLOR = ["var(--color-stage-0)", "var(--color-stage-1)", "var(--color-stage-1)", "var(--color-stage-2)", "var(--color-stage-3)"];
 const LAST = SHELVES.length - 1;
 const RAIN = 1700; // everything lands on the first shelf
 const STEP = 720; // then one shelf opens at a time
@@ -20,14 +19,14 @@ const noise = (i: number, salt: number) => { const x = Math.sin(i * 12.9898 + sa
  * drop only moves pills from where they start to where they already are, so the
  * scene is complete without JavaScript or motion and never shifts the page.
  */
-export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]; companies: number; hrefFor: (companyId: string) => string; children: React.ReactNode }) {
+export function Opening({ drugs, hrefFor, children, figures }: { drugs: Drug[]; hrefFor: (companyId: string) => string; children: React.ReactNode; figures: React.ReactNode }) {
   const router = useRouter();
   const scene = useRef<HTMLDivElement>(null);
   const running = useRef<{ stop: () => void }>(null);
   const [open, setOpen] = useState<number>(LAST); // the shelf the drop has got to
   const [hot, setHot] = useState<{ drug: Drug; x: number; y: number } | null>(null);
 
-  const approved = drugs.filter((d) => d.shelf === LAST);
+  const count = (test: (d: Drug) => boolean) => drugs.filter(test).length;
 
   const play = useCallback(() => {
     running.current?.stop();
@@ -65,15 +64,18 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
   };
 
   return (
-    <section className="grid pt-10 sm:pt-16 xl:grid-cols-[auto_1fr] xl:gap-x-10">
-      <h2 className="font-serif text-2xl font-semibold"><span className="block">{headline(drugs.length, approved.length).join(" ")}</span> <span className="block">{verdict(approved)}</span></h2>
-      <div className="order-1 mt-6 xl:order-none xl:mt-0 xl:mb-3 xl:max-w-sm xl:self-end xl:justify-self-end">
-        {approved.map((d) => d.roleNote && d.roleSource && <p key={d.id}>{d.roleNote} <a className="link" href={d.roleSource}>Source</a></p>)}
-        <p className="mt-2 text-muted">Each pill is one drug from {companies} AI-first companies, at the furthest stage it reached.</p>
-        <a className="link tap" href="#companies">Go to the companies</a>
+    <section className="depths" aria-label="Every drug, by the furthest stage it reached">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <h2 className="font-display text-2xl font-medium">{drugs.length} drugs</h2>
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <Key kind="ai" label="Designed by AI" n={count((d) => d.aiDesigned)} />
+          <Key kind="people" label="Not designed by AI" n={count((d) => !d.aiDesigned)} />
+          <Key kind="dropped" label="Dropped" n={count((d) => d.stage === "Discontinued")} />
+          <li><Link className="film-link tap" href="/methodology#attribution">{count((d) => !d.roleSource)} not checked yet</Link></li>
+        </ul>
       </div>
 
-      <div ref={scene} className="scene relative mt-4 cursor-default xl:col-span-2 xl:mt-6 select-none"
+      <div ref={scene} className="scene relative mt-6 cursor-default select-none sm:mt-10"
         onPointerMove={(e) => e.pointerType === "mouse" && setHot(find(e, 4))}
         onPointerLeave={(e) => e.pointerType === "mouse" && setHot(null)}
         onClick={(e) => {
@@ -86,44 +88,46 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
         <ol>
           {SHELVES.map((name, i) => {
             const here = drugs.filter((d) => d.shelf === i);
-            const active = here.filter((d) => d.stage !== "Discontinued");
-            const stopped = here.length - active.length;
+            const active = here.filter((d) => d.stage !== "Discontinued").sort((a, b) => +b.aiDesigned - +a.aiDesigned);
             // Mid-drop, the open shelf holds everything that has not fallen further yet.
-            const count = i > open ? 0 : i < open ? active.length : drugs.filter((d) => d.shelf >= i).length;
+            const n = i > open ? 0 : i < open ? active.length : drugs.filter((d) => d.shelf >= i).length;
             return (
-              <li key={name} data-open={i === open || undefined} className="shelf flex items-end gap-4 border-b border-rule pt-3 pb-2 sm:gap-6">
-                <p className="w-24 shrink-0 leading-none sm:w-48">
-                  <span className={`num block text-xl leading-none ${i === LAST && count ? "text-stage-3" : ""}`}>{count}</span>
-                  <span className={`mt-1 block text-sm ${i === LAST ? "text-ink" : "text-muted"}`}>{name}</span>
-                  {stopped > 0 && <span className={`mt-1 block text-sm leading-none text-muted ${i < open ? "" : "invisible"}`}>{stopped} more dropped</span>}
+              <li key={name} data-open={i === open || undefined} className="shelf flex items-end gap-4 sm:gap-6">
+                <p className="w-24 shrink-0 sm:w-48">
+                  <span className={`num block text-2xl ${i === LAST && n ? "text-approved" : ""}`}>{n}</span>
+                  <span className="block text-sm">{name}</span>
                 </p>
                 <div aria-hidden className={`pile flex-1 ${i === LAST ? "pill-lg" : ""}`} data-shelf={i}>
                   {[...active, ...here.filter((d) => d.stage === "Discontinued")].map((d) => (
-                    <span key={d.id} data-id={d.id} data-hot={hot?.drug.id === d.id || undefined} className="pill"
-                      style={{ "--c": d.stage === "Discontinued" ? "var(--color-stage-x)" : COLOR[i] } as React.CSSProperties} />
+                    <span key={d.id} data-id={d.id} data-hot={hot?.drug.id === d.id || undefined} className={`pill pill-${d.aiDesigned ? "ai" : "people"} ${i === LAST ? "pill-approved" : ""} ${d.stage === "Discontinued" ? "pill-dropped" : ""}`} />
                   ))}
-                  {i === LAST && open === LAST && active.length === 1 && <span className="ml-2 text-sm">{active[0].name}<span className="block text-muted">{active[0].company}</span></span>}
+                  {i === LAST && open === LAST && active.length === 1 && <span className="ml-3 leading-tight">{active[0].name.replace(/ \(.*/, "")}<span className="block text-sm opacity-70">Designed by {active[0].designer}</span></span>}
                 </div>
               </li>
             );
           })}
         </ol>
         {hot && (
-          <Link href={hrefFor(hot.drug.companyId)} scroll={false} tabIndex={-1} className="pointer-events-none absolute z-10 block w-64 -translate-x-1/2 -translate-y-full rounded-sm bg-ink p-3 text-sm text-paper pointer-coarse:pointer-events-auto" style={{ left: hot.x, top: hot.y - 10 }}>
+          <Link href={hrefFor(hot.drug.companyId)} scroll={false} tabIndex={-1} className="pointer-events-none absolute z-10 block w-64 -translate-x-1/2 -translate-y-full rounded-sm bg-paper p-3 text-sm text-ink pointer-coarse:pointer-events-auto" style={{ left: hot.x, top: hot.y - 10 }}>
             <span className="block font-semibold">{hot.drug.name}</span>
             <span className="block">{hot.drug.company}</span>
             <span className="block">{hot.drug.stage === "Discontinued" ? `Dropped after reaching ${hot.drug.reached}` : hot.drug.stage}, {hot.drug.indication}</span>
-            <span className="block">Designed by {hot.drug.designer}</span>
+            <span className="block">Designed by {hot.drug.designer}{!hot.drug.roleSource && " (unchecked)"}</span>
           </Link>
         )}
       </div>
 
-      <div className="order-1 mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 xl:order-none xl:col-span-2 xl:mt-6">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mt-6">
         {children}
-        <button className="btn link motion-reduce:hidden" onClick={play}>Replay the drop</button>
+        <button className="btn film-link motion-reduce:hidden" onClick={play}>Replay</button>
       </div>
+      {figures}
     </section>
   );
+}
+
+function Key({ kind, label, n }: { kind: string; label: string; n: number }) {
+  return <li className="flex items-center gap-2"><span aria-hidden className={`pill pill-key pill-${kind}`} />{label} <span className="num opacity-70">{n}</span></li>;
 }
 
 /** Plays the drop over the finished layout. Only transforms are animated. */

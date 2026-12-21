@@ -6,7 +6,7 @@ import { stamp } from "@/lib/view";
 import "./fonts.css";
 import "./globals.css";
 
-const PRELOAD = ["plex-mono-core.89ff467b.woff2", "source-sans-core.4b333ee8.woff2", "source-serif-core.386d7a77.woff2"];
+const PRELOAD = ["plex-mono-core.89ff467b.woff2", "source-sans-core.4b333ee8.woff2", "instrument-sans-core.e57a23cb.woff2"];
 
 export const viewport: Viewport = { themeColor: "#fdfefe", colorScheme: "light" };
 export const metadata: Metadata = {
@@ -26,14 +26,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {PRELOAD.map((f) => <link key={f} rel="preload" href={`/fonts/${f}`} as="font" type="font/woff2" crossOrigin="anonymous" />)}
       </head>
       <body className="font-sans">
+        <div className="site-top">
         {!SITE.launched && (
-          <p className="bg-ink px-4 py-2 text-center text-sm text-paper">
+          <p className="relative z-1 bg-ink px-4 py-2 text-center text-sm text-paper">
             Pre-launch preview. <a className="underline underline-offset-2" href={`${SITE.repo}/blob/main/NEEDS_REVIEW.md`}>Data under review</a>
           </p>
         )}
         <header className="site-header border-b border-rule">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 py-2 sm:px-6">
-            <Link href="/" className="site-name tap font-serif text-lg font-semibold">{SITE.name}</Link>
+            <Link href="/" className="site-name tap font-display text-lg font-medium">{SITE.name}</Link>
             <nav className="flex gap-6">
               <Link className="tap hover:text-link" href="/#companies">Companies</Link>
               <Link className="tap hover:text-link" href="/changelog">Clinical moves</Link>
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </header>
+        </div>
         <main>{children}</main>
         <footer className="mt-16 border-t border-rule">
           <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted sm:px-6">

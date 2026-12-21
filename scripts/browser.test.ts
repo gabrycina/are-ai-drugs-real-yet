@@ -107,7 +107,8 @@ describe("site", { concurrency: 3 }, () => {
       await p.waitForFunction(() => document.querySelector(".scene")?.getAttribute("data-ready") === "" && document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
       assert.deepEqual(await counts(), expected);
-      assert.equal(await p.locator(".pill").count(), drugs.length);
+      assert.equal(await p.locator(".scene .pill").count(), drugs.length);
+      assert.equal(await p.locator(".scene .pill-ai").count(), drugs.filter((d) => d.aiDesigned).length);
       await p.locator(".shelf:last-child .pill").hover();
       const approved = drugs.find((d) => d.shelf === SHELVES.length - 1)!;
       await p.locator(".scene a", { hasText: approved.name }).waitFor();
@@ -128,7 +129,7 @@ describe("site", { concurrency: 3 }, () => {
       assert.equal(await p.locator(".film-title").evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity === "1").length), 4);
       assert.ok(await p.getByRole("heading", { level: 1 }).isVisible());
       assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
-      assert.ok(await p.locator(".pill").last().isVisible());
+      assert.ok(await p.locator(".scene .pill").last().isVisible());
       assert.equal(await p.getByRole("button", { name: "Replay" }).isVisible(), false);
     }, { reducedMotion: "reduce" }));
 

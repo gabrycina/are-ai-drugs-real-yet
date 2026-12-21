@@ -4,12 +4,12 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { ATTRIBUTIONS, MODALITIES } from "@/lib/constants";
-import { STAGE_BUCKETS, baselineStageAt, type StageBucket } from "@/lib/derive";
+import { STAGE_BUCKETS, baselineStageAt } from "@/lib/derive";
 import { COHORTS, disputeUrl } from "@/lib/site";
 import { DEFAULT_VIEW, parseView, viewUrl, type SortKey, type View } from "@/lib/url-state";
 import { inCohort, selectRows, summarize, usd, type Drug, type Row } from "@/lib/view";
 import { Opening } from "./Opening";
-import { BUCKET_BG, StageMark } from "./StageMark";
+import { StageMark } from "./StageMark";
 
 const listeners = new Set<() => void>();
 function subscribe(notify: () => void) {
@@ -45,26 +45,23 @@ export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; yea
 
   return (
     <>
-      <Opening drugs={inScene} companies={s.companies} hrefFor={(id) => viewUrl(view, `/company/${id}`)}>
-        <div role="group" aria-label="Company cohort" className="inline-flex rounded-sm border border-ink">
+      <Opening drugs={inScene} hrefFor={(id) => viewUrl(view, `/company/${id}`)} figures={
+        <dl aria-label="Key figures" className="mt-16 grid grid-cols-3 gap-x-4 sm:gap-x-6">
+          <Figure value={String(s.companies)} label="Companies" />
+          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} sourced`} />
+          <Figure value={String(s.generativeApproved)} label="AI-designed approvals" />
+        </dl>
+      }>
+        <div role="group" aria-label="Company cohort" className="inline-flex rounded-sm border border-paper/40">
           {COHORTS.map((c) => (
-            <button key={c.id} aria-pressed={view.cohort === c.id} onClick={() => update({ cohort: c.id })} className="btn px-4 aria-pressed:bg-ink aria-pressed:text-paper">{c.label}</button>
+            <button key={c.id} aria-pressed={view.cohort === c.id} onClick={() => update({ cohort: c.id })} className="btn px-4 aria-pressed:bg-paper aria-pressed:text-ink">{c.label}</button>
           ))}
         </div>
       </Opening>
 
-      <section aria-label="Key figures" className="mt-10 border-y border-ink py-6">
-        <dl className="grid grid-cols-3 gap-x-4 sm:gap-x-6">
-          <Figure value={String(s.companies)} label="Companies tracked" />
-          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} ${s.funded === 1 ? "company" : "companies"} sourced`} />
-          <Figure value={String(s.generativeApproved)} label="Pure generative-AI approvals" />
-        </dl>
-        <StageBar counts={s.stages} />
-      </section>
-
-      <section className="mt-16" aria-labelledby="companies">
+      <section className="mt-6" aria-labelledby="companies">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 id="companies" className="font-serif text-xl font-semibold">Companies</h2>
+          <h2 id="companies" className="font-display text-xl font-medium">Companies</h2>
           <p className="flex gap-x-4 text-sm">
             <a className="link tap" href="/export/companies.csv" download>Companies CSV</a>
             <a className="link tap" href="/export/assets.csv" download>Drugs CSV</a>
@@ -157,27 +154,9 @@ function Pending() {
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col-reverse justify-end">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="num text-xl">{value}</dd>
+      <dt className="text-sm">{label}</dt>
+      <dd className="num text-2xl">{value}</dd>
     </div>
-  );
-}
-
-function StageBar({ counts }: { counts: Record<StageBucket, number> }) {
-  return (
-    <figure className="mt-6">
-      <p className="mb-2 text-sm text-muted">Companies by highest stage</p>
-      <div className="flex h-8 gap-0.5" aria-hidden>
-        {STAGE_BUCKETS.map((b) => counts[b] > 0 && <div key={b} title={`${b}: ${counts[b]}`} className={`${BUCKET_BG[b]} min-w-1`} style={{ flexGrow: counts[b], flexBasis: 0 }} />)}
-      </div>
-      <figcaption>
-        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-          {STAGE_BUCKETS.map((b) => (
-            <li key={b} className="flex items-center gap-2"><span aria-hidden className={`${BUCKET_BG[b]} size-3`} />{b} <span className="num">{counts[b]}</span></li>
-          ))}
-        </ul>
-      </figcaption>
-    </figure>
   );
 }
 

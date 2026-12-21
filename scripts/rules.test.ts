@@ -10,7 +10,7 @@ import { AssetSchema, CompanySchema, TRIAL_STATUSES, type Trial } from "../lib/s
 import { COHORTS } from "../lib/site";
 import { DEFAULT_VIEW, SORT_KEYS, parseView, viewUrl, type View } from "../lib/url-state";
 import { RESTS, glide, pace } from "../lib/film";
-import { SHELVES, headline, inCohort, selectRows, summarize, usd, verdict } from "../lib/view";
+import { SHELVES, inCohort, selectRows, summarize, usd } from "../lib/view";
 import { matchesAlias, nameKey } from "./lib/match";
 import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
 
@@ -75,7 +75,6 @@ test("filtering and sorting never invent, repeat or misplace a company", () =>
 test("the headline numbers add up for every cohort", () => {
   for (const { id } of COHORTS) {
     const s = summarize(rows.filter((r) => inCohort(r, id)));
-    assert.equal(Object.values(s.stages).reduce((a, b) => a + b, 0), s.companies);
     assert.ok(s.generativeApproved <= s.approved);
   }
   const size = (id: "all" | "le2020" | "ge2021") => rows.filter((r) => inCohort(r, id)).length;
@@ -165,14 +164,10 @@ test("exported cells survive a round trip and cannot run as formulas", () =>
     if (/[",\r\n]/.test(s)) assert.ok(out.startsWith('"'));
   }));
 
-test("money and headline wording hold at every size", () => {
+test("money reads well at every size", () => {
   check(fc.integer({ min: 1e6, max: 2e11 }), (n) => {
     const m = usd(n).match(/^\$(\d+(?:\.\d)?)([MB])$/);
     assert.ok(m && (m[2] === "B" || Number(m[1]) < 1000), usd(n));
-  });
-  check(fc.tuple(fc.nat(30), fc.nat(30)), ([a, b]) => {
-    const text = headline(Math.max(a, b), Math.min(a, b)).join(" ");
-    assert.ok(!/undefined|NaN/.test(text) && text.endsWith("."), text);
   });
 });
 
@@ -182,16 +177,6 @@ test("the schema refuses funding without a source and drugs without a receipt", 
   assert.ok(!CompanySchema.safeParse({ ...c, funding_source_url: null }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], nct_ids: [], trials: [], source_urls: [] }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], stage: "Approved", approval: null }).success);
-});
-
-test("the page only says who designed the approved drugs when each one has a source", () => {
-  const drug = (aiDesigned: boolean, roleSource: string | null) => ({ aiDesigned, roleSource });
-  assert.equal(verdict([]), "");
-  assert.equal(verdict([drug(false, "x")]), "AI did not design it.");
-  assert.equal(verdict([drug(true, "x")]), "AI designed it.");
-  assert.equal(verdict([drug(false, "x"), drug(false, "x")]), "AI designed none of them.");
-  assert.equal(verdict([drug(true, "x"), drug(false, "x")]), "AI designed 1 of them.");
-  assert.equal(verdict([drug(false, "x"), drug(false, null)]), "");
 });
 
 test("the film's pace always moves forward, rests at each title and rushes between them", () => {

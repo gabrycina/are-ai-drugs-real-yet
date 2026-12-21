@@ -37,7 +37,7 @@ export function CompanyDetail({ company: c, assets }: { company: Company; assets
         <a className="link tap" href={c.website}>Website</a>
       </p>
 
-      <h3 className="mt-10 border-b border-ink pb-2 font-serif text-lg font-semibold">{assets.length || "No"} {assets.length === 1 ? "drug" : "drugs"}</h3>
+      <h3 className="mt-10 border-b border-ink pb-2 font-display text-lg font-medium">{assets.length || "No"} {assets.length === 1 ? "drug" : "drugs"}</h3>
       {assets.length === 0 && <p className="mt-4 text-muted">ClinicalTrials.gov lists no interventional trials for this company. Undisclosed or partner-run programmes may exist.</p>}
       <ul>{sorted.map((a) => <AssetItem key={a.asset_id} asset={a} />)}</ul>
     </>

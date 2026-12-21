@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Methodology", description: "What cou
 export default function Methodology() {
   return (
     <div className="prose py-10 sm:py-16">
-      <h1 className="font-serif text-2xl font-semibold">Methodology</h1>
+      <h1 className="font-display text-2xl font-medium">Methodology</h1>
       <p className="mt-4 text-lg text-muted">Every number here is computed from public files by published rules. If a fact has no source, it is left blank.</p>
 
       <h2>Who is tracked</h2>
@@ -23,7 +23,7 @@ export default function Methodology() {
         <li>Out-licensed drugs stay with the company that originated them, with the partner named.</li>
       </ul>
 
-      <h2>AI attribution</h2>
+      <h2 id="attribution">AI attribution</h2>
       <table>
           <tbody>
             <tr><th>De Novo / Generative AI</th><td>The molecule itself was proposed by a generative model, then optimised.</td></tr>
