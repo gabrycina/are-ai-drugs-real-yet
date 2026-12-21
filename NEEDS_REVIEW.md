@@ -12,7 +12,8 @@ Generated 2026-12-21T00:29:52.910Z by `npm run sync-trials -- --report`. Work th
 
 ## 0. Decisions only you can make
 
-- **AI attribution.** Rentosertib and lirafugratinib are curated. Every other tag is a company-level default. Lirafugratinib is AI-Assisted / Physics+ML: its [discovery paper](https://pubmed.ncbi.nlm.nih.gov/38300868/) credits molecular dynamics simulations and does not mention machine learning, so "Pure Generative-AI Approvals: 0" now rests on a source.
+- **AI attribution.** Rentosertib, lirafugratinib and GB-0895 are curated. Every other tag is a company-level default. Lirafugratinib is AI-Assisted / Physics+ML: its [discovery paper](https://pubmed.ncbi.nlm.nih.gov/38300868/) credits molecular dynamics simulations and does not mention machine learning, so "Pure Generative-AI Approvals: 0" now rests on a source.
+- **GB-0895 (Generate).** Set to AI-Assisted / Physics+ML. The company says it was "engineered with AI", but its [SEC filing](https://www.sec.gov/Archives/edgar/data/2100782/000119312526062362/ck0002100782-20260223.htm) credits binding affinity and developability optimization modules, its March 2026 investor deck lists it under affinity optimization rather than de novo generation, and [Endpoints News](https://endpoints.news/generatebiomedicines-to-start-phase-3-studies-for-tslp-antibody/) reports it is "not a de novo antibody" but an optimised Tezspire. Our De Novo tag means a model proposed the molecule. The same article says GB-7624 also improves a starting molecule; the other Generate tags are still the company default.
 - **Zasocitinib (Nimbus, Takeda).** Counted under Nimbus, which originated it. Takeda owns it, and FDA priority review was reported with a decision expected in Q1 2027. If approved, the site will show a second approval automatically. Decide now whether originator credit is the rule you want.
 - **Bamlanivimab (AbCellera, Lilly).** Held in the pending queue. It reached Phase 3 and had an emergency authorisation, not a full approval. Adding it would raise AbCellera to Phase 3.
 - **Healx and gaboxadol (OV101).** Excluded. The registry lists Healx as sponsor, but Ovid ran the failed Phase 3 before Healx held an option on the drug.
@@ -272,7 +273,7 @@ Trials were grouped into assets by intervention name (code names and registry 'o
 | Asset | Also known as | Stage | Lead trial status | Indication | Area | Modality | Attribution | NCT IDs |
 |---|---|---|---|---|---|---|---|---|
 | Lirafugratinib (RLY-4008) | lirafugratinib, RLY-4008 | Approved (NDA220425) | COMPLETED | Intrahepatic Cholangiocarcinoma | Oncology | Small molecule | AI-Assisted / Physics+ML (Provisional) | [NCT04526106](https://clinicaltrials.gov/study/NCT04526106) |
-| Zovegalisib (RLY-2608) | RLY-2608, Zovegalisib | Phase 3 | RECRUITING | Vascular Malformations | Cardiovascular & Renal | Small molecule | AI-Assisted / Physics+ML (Provisional) | [NCT05216432](https://clinicaltrials.gov/study/NCT05216432) [NCT06789913](https://clinicaltrials.gov/study/NCT06789913) [NCT06982521](https://clinicaltrials.gov/study/NCT06982521) |
+| Zovegalisib (RLY-2608) | RLY-2608, Zovegalisib | Phase 3 | RECRUITING | HR+/HER2- Breast Cancer | Oncology | Small molecule | AI-Assisted / Physics+ML (Provisional) | [NCT05216432](https://clinicaltrials.gov/study/NCT05216432) [NCT06789913](https://clinicaltrials.gov/study/NCT06789913) [NCT06982521](https://clinicaltrials.gov/study/NCT06982521) |
 | RLY-5836 |  | Phase 1 | COMPLETED | Solid Tumor, Adult | Oncology | Small molecule | AI-Assisted / Physics+ML (Provisional) | [NCT05759949](https://clinicaltrials.gov/study/NCT05759949) |
 | RLY-8161 |  | Phase 1/2 | RECRUITING | Advanced NRAS-Mutant Melanoma | Oncology | Small molecule | AI-Assisted / Physics+ML (Provisional) | [NCT07584226](https://clinicaltrials.gov/study/NCT07584226) |
 
@@ -317,7 +318,7 @@ Trials were grouped into assets by intervention name (code names and registry 'o
 | Asset | Also known as | Stage | Lead trial status | Indication | Area | Modality | Attribution | NCT IDs |
 |---|---|---|---|---|---|---|---|---|
 | GB-0669 |  | Phase 1 | COMPLETED | SARS CoV-2 | Infectious Disease | Antibody/Protein | De Novo / Generative AI (Provisional) | [NCT07050511](https://clinicaltrials.gov/study/NCT07050511) |
-| GB-0895 |  | Phase 3 | RECRUITING | Severe Asthma | Fibrosis & Respiratory | Antibody/Protein | De Novo / Generative AI (Provisional) | [NCT07116889](https://clinicaltrials.gov/study/NCT07116889) [NCT07276724](https://clinicaltrials.gov/study/NCT07276724) [NCT07359846](https://clinicaltrials.gov/study/NCT07359846) |
+| GB-0895 |  | Phase 3 | RECRUITING | Severe Asthma | Fibrosis & Respiratory | Antibody/Protein | AI-Assisted / Physics+ML (Curated) | [NCT07116889](https://clinicaltrials.gov/study/NCT07116889) [NCT07276724](https://clinicaltrials.gov/study/NCT07276724) [NCT07359846](https://clinicaltrials.gov/study/NCT07359846) |
 | GB-4362 |  | Phase 1 | RECRUITING | Advanced Urothelial Cancer | Oncology | Antibody/Protein | De Novo / Generative AI (Provisional) | [NCT07484022](https://clinicaltrials.gov/study/NCT07484022) |
 | GB-7624 |  | Phase 1 | COMPLETED | Atopic Dermatitis (AD) | Immunology & Inflammation | Antibody/Protein | De Novo / Generative AI (Provisional) | [NCT06920693](https://clinicaltrials.gov/study/NCT06920693) |
 

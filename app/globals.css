@@ -104,11 +104,12 @@
 .film-title { max-width: 13ch; padding-block: 0.08em 0.16em; text-align: center; text-wrap: balance; font-family: var(--font-display); font-weight: 500; font-size: clamp(3.25rem, min(10.5vw, 21svh), 13rem); line-height: 0.95; letter-spacing: -0.05em; word-spacing: 0.08em; color: #d8ccbd; text-shadow: 0 0 0.6em rgb(120 160 160 / 0.28); }
 p.film-title { font-size: 1.75rem; letter-spacing: -0.03em; max-width: none; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .film { height: 480svh; }
-  .film-stage { position: sticky; top: 0; height: 100svh; }
+  /* As tall as a phone's screen gets once its toolbar tucks away, so no gap opens below. Titles centre on what shows at first. */
+  .film { height: 480lvh; }
+  .film-stage { position: sticky; top: 0; height: 100lvh; }
+  .film-titles { height: 100svh; }
   .film-title, p.film-title { grid-area: 1 / 1; max-width: 13ch; font-size: clamp(3.25rem, min(10.2vw, 21svh), 13rem); letter-spacing: -0.05em; will-change: opacity, transform; }
-  /* The question sits mid-screen. Later titles sit just under the drug, which would otherwise hide letters. */
-  p.film-title { opacity: 0; translate: 0 9svh; }
+  p.film-title { opacity: 0; }
 }
 /* The header lies over the film. The site name would repeat the title right below it. */
 html:not([data-direct]) body:has(.film) {

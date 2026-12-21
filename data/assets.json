@@ -1898,8 +1898,10 @@
     "therapeutic_area": "Fibrosis & Respiratory",
     "modality": "Antibody/Protein",
     "stage": "Phase 3",
-    "ai_attribution": "De Novo / Generative AI",
-    "attribution_basis": "Provisional",
+    "ai_attribution": "AI-Assisted / Physics+ML",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://www.sec.gov/Archives/edgar/data/2100782/000119312526062362/ck0002100782-20260223.htm",
+    "attribution_note": "AI improved this antibody's binding and half-life; it did not propose it from scratch. Generate's filing credits its optimisation modules, and Endpoints News reports the starting point was Amgen's Tezspire.",
     "nct_ids": [
       "NCT07116889",
       "NCT07276724",
@@ -1978,7 +1980,8 @@
     "source_urls": [
       "https://clinicaltrials.gov/study/NCT07116889",
       "https://clinicaltrials.gov/study/NCT07276724",
-      "https://clinicaltrials.gov/study/NCT07359846"
+      "https://clinicaltrials.gov/study/NCT07359846",
+      "https://www.sec.gov/Archives/edgar/data/2100782/000119312526062362/ck0002100782-20260223.htm"
     ],
     "last_verified_at": "2026-12-21T00:33:53.714Z",
     "approval": null,
@@ -4860,8 +4863,8 @@
       "RLY-2608",
       "Zovegalisib"
     ],
-    "indication": "Vascular Malformations",
-    "therapeutic_area": "Cardiovascular & Renal",
+    "indication": "HR+/HER2- Breast Cancer",
+    "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 3",
     "ai_attribution": "AI-Assisted / Physics+ML",

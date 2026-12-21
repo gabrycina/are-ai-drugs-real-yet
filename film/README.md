@@ -22,3 +22,5 @@ film/encode.sh out public/film
 Add `0,120,239` as a last argument to render only those frames.
 
 The two mask films mark what floats nearer than the titles, so molecules pass in front of the lettering. The titles themselves are page text in `components/Film.tsx`.
+
+`assets/share.jpg`, the picture shown when the site is shared, is a 1200 by 630 capture of the opening without its header. Take it again if the first scene or title changes.

@@ -30,18 +30,8 @@ export async function GET(req: NextRequest) {
   const [display, sans, still] = await files;
   const fonts = [{ name: "Display", data: display, weight: 500 as const }, { name: "Sans", data: sans, weight: 400 as const }];
 
-  if (!row) {
-    return new ImageResponse(
-      (
-        <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Display", fontSize: 112, letterSpacing: -5, color: "#eaf4f1" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a picture, not a page */}
-          <img src={`data:image/jpeg;base64,${still.toString("base64")}`} width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
-          {"Are AI drugs real yet?".split(" ").map((word) => <span key={word} style={{ margin: "0 12px" }}>{word}</span>)}
-        </div>
-      ),
-      { width: 1200, height: 630, fonts, headers: HEADERS },
-    );
-  }
+  // The site's own card is a capture of the opening, because light-blended lettering cannot be drawn here.
+  if (!row) return new Response(new Uint8Array(still), { headers: { ...HEADERS, "Content-Type": "image/jpeg" } });
 
   const own = assets.filter((a) => a.company_id === row.id);
   const counts = Object.fromEntries(STAGE_BUCKETS.map((b) => [b, own.filter((a) => bucketOf(a.stage) === b).length])) as Record<StageBucket, number>;

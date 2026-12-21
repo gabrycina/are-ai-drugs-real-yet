@@ -48,7 +48,7 @@ export function Tracker({ rows, drugs, year, share }: { rows: Row[]; drugs: Drug
       <Opening drugs={inScene} hrefFor={(id) => viewUrl(view, `/company/${id}`)} share={share} figures={
         <dl aria-label="Key figures" className="mt-16 grid grid-cols-3 gap-x-4 sm:gap-x-6">
           <Figure value={String(s.companies)} label="Companies" />
-          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} sourced`} />
+          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Sourced funding, ${s.funded} companies`} />
           <Figure value={String(s.generativeApproved)} label="AI-designed approvals" />
         </dl>
       }>
