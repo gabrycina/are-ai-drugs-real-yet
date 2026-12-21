@@ -203,14 +203,14 @@ test("the film's pace always moves forward, rests at each title and rushes betwe
 });
 
 test("the camera speeds up, slows down and settles without overshooting, at any frame rate", () => {
-  for (const fps of [30, 60, 120]) {
+  for (const fps of [4, 30, 60, 120]) {
     let c = { at: 0, speed: 0 }, top = 0, topAt = 0;
     for (let i = 1; i <= fps * 3; i++) {
       c = glide(c, 1, 1 / fps);
       assert.ok(c.at <= 1 + 1e-9);
       if (c.speed > top) [top, topAt] = [c.speed, i / fps];
     }
-    assert.ok(topAt > 0.1 && topAt < 0.3, `fastest at ${topAt}s`);
+    assert.ok(topAt > 0.1 && topAt < 0.3, `fastest at ${topAt}s at ${fps} fps`);
     assert.ok(c.at > 0.999);
   }
 });

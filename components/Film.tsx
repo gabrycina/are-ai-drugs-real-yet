@@ -39,7 +39,7 @@ export function Film() {
 
     const tick = (ms: number) => {
       frame = requestAnimationFrame(tick);
-      const seconds = Math.min((ms - last) / 1000, 0.05); // a pause in another tab must not become a leap
+      const seconds = (ms - last) / 1000;
       last = ms;
       const box = el.getBoundingClientRect();
       camera = glide(camera, clamp(-box.top / (box.height - innerHeight)), seconds);

@@ -58,14 +58,16 @@ describe("site", { concurrency: 3 }, () => {
       // One title at a time, and the film never gives away the answer.
       const showing = () => p.locator(".film-title").evaluateAll((all) => all.filter((e) => +getComputedStyle(e).opacity > 0.5).map((e) => e.textContent));
       assert.doesNotMatch((await p.locator(".film-title").allTextContents()).join(" "), /\d|approved/);
-      const at = (share: number) => p.evaluate(async (share) => {
-        const film = document.querySelector<HTMLElement>(".film")!, video = film.querySelector("video")!;
-        scrollTo(0, film.getBoundingClientRect().top + scrollY + share * (film.offsetHeight - innerHeight));
-        await new Promise((r) => setTimeout(r, 2000));
-        return video.currentTime / video.duration;
-      }, share);
       for (const share of [1 / 3, 2 / 3, 1, 0]) {
-        assert.ok(Math.abs((await at(share)) - pace(share)) < 0.03, `at ${share}`);
+        await p.evaluate((share) => {
+          const film = document.querySelector<HTMLElement>(".film")!;
+          scrollTo(0, film.getBoundingClientRect().top + scrollY + share * (film.offsetHeight - innerHeight));
+        }, share);
+        // Waits for the camera to arrive: machines without a graphics card draw few frames a second.
+        await p.waitForFunction((goal) => {
+          const video = document.querySelector<HTMLVideoElement>(".film video")!;
+          return Math.abs(video.currentTime / video.duration - goal) < 0.01;
+        }, pace(share));
         assert.equal((await showing()).length, 1, `one title at ${share}`);
       }
       // Nothing scrolls, yet the molecules keep moving.
