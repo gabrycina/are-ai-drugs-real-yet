@@ -6,8 +6,6 @@ import { day, statusLabel, usd, words } from "@/lib/view";
 import { StageMark } from "./StageMark";
 
 export function CompanyDetail({ company: c, assets }: { company: Company; assets: Asset[] }) {
-  const noteUrl = c.notes.match(/https?:\/\/\S+/)?.[0];
-  const note = [c.status_note, c.notes.replace(noteUrl ?? "", "").replace(/[:.\s]+$/, "")].filter(Boolean).join(". ");
   const facts: [string, React.ReactNode][] = [
     ["Highest stage", c.highest_stage],
     ["Status", c.ticker ?? words(statusLabel(c))],
@@ -28,7 +26,9 @@ export function CompanyDetail({ company: c, assets }: { company: Company; assets
         ))}
       </dl>
       <div className="mt-4 space-y-1 text-sm text-muted">
-        {note && <p>{note}. {noteUrl && <a className="link" href={noteUrl}>Source</a>}</p>}
+        {(c.status_note || c.notes) && (
+          <p>{c.status_note && `${c.status_note}. `}{c.notes} {c.status_source_url && <a className="link" href={c.status_source_url}>Source</a>}</p>
+        )}
         {c.funding_note && <p>Funding as of {day(c.funding_as_of)}. {c.funding_note}.</p>}
       </div>
       <p className="mt-2 flex flex-wrap gap-x-6">

@@ -77,6 +77,7 @@ export const CompanySchema = z
     status: CompanyStatus,
     ticker: z.string().nullable(),
     status_note: z.string().nullable(),
+    status_source_url: Url.nullable(),
     total_funding_usd: z.number().positive().nullable(),
     funding_source_url: Url.nullable(),
     funding_as_of: IsoDate.nullable(),
@@ -195,7 +196,6 @@ export const CHANGE_TYPES = [
   "trial_stopped",
   "approval",
   "highest_stage_change",
-  "asset_added",
   "correction",
 ] as const;
 

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { COHORT_CUTOFF_YEAR } from "../../lib/constants";
 import type { Asset, Company, PendingItem } from "../../lib/schema";
 
 export type ReportInput = {
@@ -10,7 +11,6 @@ export type ReportInput = {
   missing: string[];
   fdaFindings: { company_id: string; asset_id: string | null; application_number: string; sponsor: string; names: string[]; approval_date: string | null }[];
   fdaNameOnly: { asset_id: string; application_number: string; sponsor: string }[];
-  sponsorNamesSeen: Map<string, Set<string>>;
   generatedAt: string;
 };
 
@@ -33,7 +33,7 @@ export function writeReviewReport(path: string, r: ReportInput) {
     "",
     "## Summary",
     "",
-    `- Companies tracked: **${r.companies.length}** (${r.companies.filter((c) => c.founded_year <= 2020).length} founded ≤2020, ${r.companies.filter((c) => c.founded_year > 2020).length} founded 2021+)`,
+    `- Companies tracked: **${r.companies.length}** (${r.companies.filter((c) => c.founded_year <= COHORT_CUTOFF_YEAR).length} founded ≤${COHORT_CUTOFF_YEAR}, ${r.companies.filter((c) => c.founded_year > COHORT_CUTOFF_YEAR).length} founded later)`,
     `- Drug assets: **${r.assets.length}** across ${new Set(r.assets.map((a) => a.company_id)).size} companies`,
     `- Companies with no matched trials: **${zero.length}**`,
     `- Pending discoveries (not in the dataset, need a decision): **${r.pending.length}**`,
@@ -48,9 +48,8 @@ export function writeReviewReport(path: string, r: ReportInput) {
     "|---|---|---|---|---|---|---|---|---|",
   );
   for (const c of r.companies) {
-    const url = c.notes.match(/https?:\/\/\S+/)?.[0];
     const funding = c.total_funding_usd ? `[$${(c.total_funding_usd / 1e6).toFixed(0)}M](${c.funding_source_url}) (${c.funding_as_of})` : "";
-    L.push(`| ${esc(c.name)} | ${c.founded_year} | ${c.hq_country} | ${c.status} | ${c.ticker ?? ""} | ${esc(c.status_note ?? "")} | ${url ? `[Source](${url})` : "Unchecked"} | ${funding} | ${esc(c.funding_note ?? "")} |`);
+    L.push(`| ${esc(c.name)} | ${c.founded_year} | ${c.hq_country} | ${c.status} | ${c.ticker ?? ""} | ${esc(c.status_note ?? "")} | ${c.status_source_url ? `[Source](${c.status_source_url})` : "Unchecked"} | ${funding} | ${esc(c.funding_note ?? "")} |`);
   }
 
   L.push("", "## 2. Companies with no auto-matched clinical trials", "",
@@ -61,17 +60,17 @@ export function writeReviewReport(path: string, r: ReportInput) {
   }
 
   L.push("", "## 3. Ambiguous matches (pending discoveries)", "",
-    "Not added to the dataset. Accept by adding the NCT ID to an asset in `data/assets.json`; reject by adding it to the company's `excluded_nct_ids`.", "",
+    "Not added to the dataset. Accept with `npm run curate -- attach` or `add-asset`; reject with `npm run curate -- exclude`.", "",
     "| Company | Record | Sponsor | Why it was held | Phases | Status | Title |", "|---|---|---|---|---|---|---|");
   for (const p of r.pending) {
     L.push(`| ${esc(name(p.company_id))} | ${p.nct_id ? ct(p.nct_id) : `[${p.application_number}](${p.source_url})`} | ${esc(p.sponsor)} | ${esc(p.match_reason)} | ${p.phases.join("/") || "n/a"} | ${p.status ?? ""} | ${esc(p.title.slice(0, 90))} |`);
   }
 
   L.push("", "## 4. Sponsor-name collisions to rule out", "",
-    "These companies use a short or exact-match alias. Below is every distinct lead-sponsor string that matched; any that is not the company is a false match (move its trials to `excluded_nct_ids` and tighten `sponsor_aliases`).", "");
+    "These companies use a short or exact-match alias. Below is every distinct lead sponsor among the tracked trials. Any that is neither the company nor a named partner is a false match: remove the asset, exclude its trials and tighten `sponsor_aliases`.", "");
   for (const c of shortAliases) {
-    const seen = [...(r.sponsorNamesSeen.get(c.id) ?? [])];
-    L.push(`- **${esc(c.name)}** (${c.sponsor_aliases.map((a) => `\`${a}\``).join(", ")}): ${seen.length ? seen.map((s) => `"${esc(s)}"`).join(", ") : "no lead-sponsor matches"}`);
+    const seen = [...new Set(byCompany(c.id).flatMap((a) => a.trials.map((t) => t.lead_sponsor)))];
+    L.push(`- **${esc(c.name)}** (${c.sponsor_aliases.map((a) => `\`${a}\``).join(", ")}): ${seen.length ? seen.map((s) => `"${esc(s)}"`).join(", ") : "no tracked trials"}`);
   }
 
   const headline = r.assets.filter((a) => ["Phase 2/3", "Phase 3", "Approved"].includes(a.stage));

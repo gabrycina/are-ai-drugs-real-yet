@@ -12,7 +12,7 @@ async function getJson<T>(url: string, attempt = 0): Promise<T | null> {
   await sleep(250);
   let res: Response;
   try {
-    res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
+    res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(30_000) });
   } catch (err) {
     if (attempt < 4) {
       await sleep(1000 * 2 ** attempt);

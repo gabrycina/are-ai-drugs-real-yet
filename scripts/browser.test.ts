@@ -1,0 +1,163 @@
+/**
+ * The behaviour a visitor relies on, in a real browser. Build first, then:
+ *   npm run test:browser                      # serves the build itself
+ *   BASE=https://... npm run test:browser     # or checks a deployed site
+ */
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import { after, before, describe, test } from "node:test";
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
+import companies from "../data/companies.json";
+
+const PORT = 4391;
+const BASE = process.env.BASE ?? `http://localhost:${PORT}`;
+let server: ChildProcess | undefined;
+let browser: Browser;
+
+before(async () => {
+  if (!process.env.BASE) {
+    server = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], { stdio: "ignore" });
+    for (let i = 0; !(await fetch(BASE).catch(() => null))?.ok; i++) {
+      if (i > 100) throw new Error("server did not start; run npm run build first");
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  browser = await chromium.launch({ channel: "chrome" });
+});
+after(async () => {
+  await browser?.close();
+  server?.kill();
+});
+
+/** Opens a page, runs the steps, and fails on any console error. */
+async function visit(path: string, steps: (p: Page) => Promise<void>, options: BrowserContextOptions = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(BASE + path, { waitUntil: "networkidle" });
+  await steps(page);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+const url = (p: Page) => new URL(p.url());
+const rowsIn = (p: Page) => p.locator("tbody tr").count();
+const opened = (p: Page) => p.waitForSelector("dialog:modal");
+const closed = (p: Page) => p.waitForSelector("dialog", { state: "detached" });
+const focused = (p: Page) => p.evaluate(() => document.activeElement?.textContent ?? "");
+const total = companies.length;
+
+describe("site", { concurrency: 4 }, () => {
+  test("search is kept in the address, through refresh, open and close", () =>
+    visit("/", async (p) => {
+      await p.locator("input[type=search]").pressSequentially("zasocitinib");
+      assert.equal(await rowsIn(p), 1);
+      await p.reload({ waitUntil: "networkidle" });
+      assert.equal(await rowsIn(p), 1);
+      await p.click("tbody th a");
+      await opened(p);
+      assert.match(p.url(), /\/company\/nimbus\?q=zasocitinib/);
+      await p.keyboard.press("Escape");
+      await closed(p);
+      assert.equal(url(p).pathname + url(p).search, "/?q=zasocitinib");
+      assert.match(await focused(p), /^Nimbus/);
+      await p.goForward();
+      await opened(p);
+      await p.goBack();
+      await closed(p);
+      await p.getByRole("button", { name: "Clear filters" }).click();
+      assert.equal(await rowsIn(p), total);
+      assert.equal(url(p).search, "");
+    }));
+
+  test("an old share link opens the company, and closing it leaves the table", () =>
+    visit("/?company=insilico", async (p) => {
+      await opened(p);
+      assert.match(await p.title(), /^Insilico Medicine/);
+      await p.getByRole("link", { name: "Close" }).click();
+      await closed(p);
+      assert.equal(url(p).pathname + url(p).search, "/");
+      await p.locator("select").first().selectOption({ index: 1 });
+      await p.getByRole("link", { name: "Are AI Drugs Real Yet?" }).click();
+      await p.waitForFunction((n) => document.querySelectorAll("tbody tr").length === n && !location.search, total);
+    }));
+
+  test("a company opened from the feed closes back to the feed", () =>
+    visit("/changelog", async (p) => {
+      await p.locator("main li a").first().click();
+      await opened(p);
+      await p.getByRole("link", { name: "Close" }).click();
+      await p.waitForURL("**/changelog");
+    }));
+
+  test("unknown companies, filters and pages are handled", () =>
+    visit("/?company=nope&stage=junk&sort=x", async (p) => {
+      assert.equal(await p.locator("dialog").count(), 0);
+      assert.equal(await rowsIn(p), total);
+      for (const path of ["/nothing", "/company/nope"]) assert.equal((await fetch(BASE + path)).status, 404);
+    }));
+
+  test("keyboard: focus is always visible, stays in the drawer, and every control works", () =>
+    visit("/", async (p) => {
+      for (let i = 0; i < 45; i++) {
+        await p.keyboard.press("Tab");
+        const f = await p.evaluate(() => {
+          const e = document.activeElement!, r = e.getBoundingClientRect(), s = getComputedStyle(e);
+          return { label: e.ariaLabel ?? e.textContent, seen: r.width > 0 && r.bottom > 0 && r.top < innerHeight, ring: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
+        });
+        assert.ok(f.seen && f.ring, `focus lost at "${f.label}"`);
+      }
+      await p.locator("tbody th a").first().focus();
+      await p.keyboard.press("Enter");
+      await opened(p);
+      for (let i = 0; i < 30; i++) {
+        await p.keyboard.press("Tab");
+        assert.ok(await p.evaluate(() => document.activeElement === document.body || !!document.activeElement!.closest("dialog")), "focus left the drawer");
+      }
+      await p.keyboard.press("Escape");
+      await closed(p);
+      await p.getByRole("checkbox").focus();
+      await p.keyboard.press("Space");
+      assert.match(p.url(), /baseline=1/);
+      await p.getByRole("button", { name: "Funding" }).focus();
+      await p.keyboard.press("Enter");
+      assert.match(p.url(), /sort=funding/);
+    }));
+
+  test("without JavaScript the table and company pages still read and link", async () => {
+    await visit("/", async (p) => assert.equal(await rowsIn(p), total), { javaScriptEnabled: false });
+    await visit("/company/relay", async (p) => {
+      assert.ok(await p.getByRole("heading", { name: "Relay Therapeutics" }).isVisible());
+      await p.getByRole("link", { name: "Close" }).click();
+      await p.waitForURL(`${BASE}/`);
+    }, { javaScriptEnabled: false });
+  });
+
+  for (const width of [320, 390, 768, 1440]) {
+    test(`${width}px: nothing overflows, jumps or is too small to tap`, async () => {
+      for (const path of ["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"]) {
+        const context = { viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 1000 };
+        await visit(path, async (p) => {
+          const r = await p.evaluate(async () => {
+            const shift = await new Promise<number>((done) => {
+              let sum = 0;
+              new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+              setTimeout(() => done(sum), 200);
+            });
+            const small = [...(document.querySelector("dialog") ?? document).querySelectorAll("a, button, select, summary, input:not([type=checkbox])")].filter((e) => {
+              const box = e.getBoundingClientRect(), css = getComputedStyle(e);
+              // Links inside a sentence and links stretched over a row are exempt.
+              return box.height > 0 && box.height < 44 && css.display !== "inline" && getComputedStyle(e, "::after").position !== "absolute";
+            });
+            return { shift, overflow: document.documentElement.scrollWidth - innerWidth, small: small.map((e) => e.textContent) };
+          });
+          assert.ok(r.overflow <= 0, `${path} overflows by ${r.overflow}px`);
+          assert.deepEqual(r.small, [], path);
+          assert.ok(r.shift < 0.01, `${path} shifts by ${r.shift}`);
+        }, context);
+      }
+    });
+  }
+});

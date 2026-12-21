@@ -40,6 +40,7 @@
 @layer base {
   html { scroll-padding-top: 1rem; }
   body { background: var(--color-paper); color: var(--color-ink); font-size: 1rem; line-height: 1.5; }
+  strong, th { font-weight: 600; }
   :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
   ::selection { background: var(--color-rule); }
   a, button, select, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -58,9 +59,10 @@
   .field::placeholder { color: var(--color-muted); opacity: 1; }
   summary.tap { display: list-item; line-height: 2.75rem; }
 
-  .drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(44rem, 100vw); max-width: none; overflow-y: auto; overscroll-behavior: contain; }
+  /* Fixed and self-dimming, so the server-rendered page looks the same before JavaScript makes it modal. */
+  .drawer { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; box-shadow: 0 0 0 100vmax rgb(20 33 46 / 0.4); height: 100dvh; max-height: none; width: min(44rem, 100vw); max-width: none; overflow-y: auto; overscroll-behavior: contain; }
   .drawer[open] { animation: slide 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .drawer::backdrop { background: rgb(20 33 46 / 0.4); }
+  .drawer::backdrop { background: none; }
 }
 html:has(.drawer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @keyframes slide { from { transform: translateX(2rem); opacity: 0; } }

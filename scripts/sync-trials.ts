@@ -2,20 +2,18 @@
  * Daily sync: ClinicalTrials.gov v2 + openFDA -> /data.
  *
  *   npm run sync-trials                 # daily mode (what GitHub Actions runs)
- *   npm run sync-trials -- --bootstrap  # first seed: auto-create assets from exact lead-sponsor matches
  *   npm run sync-trials -- --report     # also regenerate NEEDS_REVIEW.md
  *   npm run sync-trials -- --dry-run    # fetch and diff, write nothing
  *
  * Rules (see /methodology):
  * - Tracked trials (nct_ids already in assets.json) are refreshed and diffed
  *   deterministically; every change becomes a changelog event.
- * - New registry matches are never written to assets.json in daily mode. They
+ * - New registry matches are never written to assets.json. They
  *   go to data/pending-discoveries.json for a human to accept or reject.
  * - An FDA approval is attached to an asset only when an openFDA application
  *   with an original approval lists the asset's exact name as generic,
  *   substance or brand name.
  */
-import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -30,23 +28,9 @@ import {
   toTrial,
   type RawStudy,
 } from "./lib/apis";
-import {
-  canonicalDrugName,
-  guessArea,
-  guessModality,
-  matchesAlias,
-  normalizeName,
-  nameKey,
-  pickIntervention,
-  slugify,
-  type PickedIntervention,
-} from "./lib/match";
-import {
-  ctgovUrl,
-  deriveAssetStage,
-  deriveCompanyStage,
-  leadTrial,
-} from "../lib/derive";
+import { canonicalDrugName, matchesAlias, nameKey, normalizeName } from "./lib/match";
+import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
+import { ctgovUrl } from "../lib/derive";
 import {
   AssetsFile,
   ChangelogFile,
@@ -57,15 +41,13 @@ import {
   type ChangeEvent,
   type Company,
   type PendingItem,
-  type Trial,
 } from "../lib/schema";
 import { writeReviewReport, type ReportInput } from "./lib/report";
 
 const ROOT = join(__dirname, "..");
 const DATA = join(ROOT, "data");
 const args = new Set(process.argv.slice(2));
-const BOOTSTRAP = args.has("--bootstrap");
-const REPORT = BOOTSTRAP || args.has("--report");
+const REPORT = args.has("--report");
 const DRY = args.has("--dry-run");
 
 const now = new Date();
@@ -82,7 +64,7 @@ function writeJson(file: string, value: unknown) {
 }
 
 const companies: Company[] = CompaniesFile.parse(readJson("companies.json", []));
-let assets: Asset[] = AssetsFile.parse(readJson("assets.json", []));
+const assets: Asset[] = AssetsFile.parse(readJson("assets.json", []));
 const changelog: ChangeEvent[] = ChangelogFile.parse(readJson("changelog.json", []));
 const pendingPrev = PendingFile.parse(
   readJson("pending-discoveries.json", { generated_at: NOW, items: [] }),
@@ -91,11 +73,8 @@ const pendingPrev = PendingFile.parse(
 const newEvents: ChangeEvent[] = [];
 const existingIds = new Set(changelog.map((e) => e.id));
 
-function emit(e: Omit<ChangeEvent, "id" | "detected_at">) {
-  const id = createHash("sha1")
-    .update([e.type, e.company_id, e.asset_id, e.nct_id, e.date, e.from, e.to].join("|"))
-    .digest("hex")
-    .slice(0, 12);
+function emit(e: NewEvent) {
+  const id = eventId(e);
   if (existingIds.has(id)) return;
   existingIds.add(id);
   newEvents.push({ id, detected_at: NOW, ...e });
@@ -108,7 +87,9 @@ const companyById = new Map(companies.map((c) => [c.id, c]));
 async function refreshTracked() {
   const ids = [...new Set(assets.flatMap((a) => a.nct_ids))];
   const fresh = new Map((await ctgovByIds(ids)).map((s) => [s.protocolSection.identificationModule.nctId, toTrial(s)]));
-  const missing: string[] = [];
+  const missing = ids.filter((id) => !fresh.has(id));
+  // An outage can look like an empty but successful reply. Failing keeps the last good "synced" time on the site.
+  if (missing.length > ids.length / 10) throw new Error(`registry returned only ${fresh.size} of ${ids.length} tracked trials`);
 
   for (const a of assets) {
     const cname = companyById.get(a.company_id)?.name ?? a.company_id;
@@ -117,7 +98,6 @@ async function refreshTracked() {
       const t = fresh.get(old.nct_id);
       if (!t) {
         allFound = false;
-        missing.push(old.nct_id);
         return old;
       }
       const base = { company_id: a.company_id, asset_id: a.asset_id, nct_id: t.nct_id, source_url: ctgovUrl(t.nct_id), origin: "sync" as const };
@@ -143,14 +123,11 @@ async function refreshTracked() {
 }
 
 // ------------------------------------------------------------------ 2. discovery
-type Candidate = { company: Company; study: RawStudy; trial: Trial; picked: PickedIntervention };
-const sponsorNamesSeen = new Map<string, Set<string>>(); // company -> lead sponsor strings matched
 const skipped: { company_id: string; nct_id: string; reason: string; title: string }[] = [];
 
 async function discover() {
   const tracked = new Set(assets.flatMap((a) => a.nct_ids));
   const claimed = new Set<string>();
-  const candidates: Candidate[] = [];
   const pending: PendingItem[] = [];
   const prevFirstSeen = new Map(pendingPrev.items.map((i) => [i.key, i.first_seen]));
 
@@ -168,24 +145,13 @@ async function discover() {
       const collab = t.collaborators.some((x) => matchesAlias(x, c.sponsor_aliases));
       if (!lead && !collab) continue; // free-text search noise
       claimed.add(nct);
-      if (lead) {
-        const seen = sponsorNamesSeen.get(c.id) ?? new Set();
-        seen.add(t.lead_sponsor);
-        sponsorNamesSeen.set(c.id, seen);
-      }
       const studyType = s.protocolSection.designModule?.studyType ?? "";
-      const picked = pickIntervention(s);
       let reason = lead ? "lead sponsor matches alias" : "collaborator matches alias (partner-sponsored?)";
       if (studyType !== "INTERVENTIONAL") {
         skipped.push({ company_id: c.id, nct_id: nct, reason: `${studyType.toLowerCase() || "unknown"} study`, title: t.title });
         continue;
       }
-      if (BOOTSTRAP && lead && picked && t.stage) {
-        candidates.push({ company: c, study: s, trial: t, picked });
-        continue;
-      }
       if (lead && !t.stage) reason += `; phase ${t.phases.join("/") || "n/a"} has no stage`;
-      if (lead && !picked) reason += "; no drug/biological intervention found";
       pending.push({
         key: `ctgov:${nct}`, kind: "ctgov_trial", company_id: c.id, match_reason: reason,
         nct_id: nct, application_number: null, title: t.title, sponsor: t.lead_sponsor,
@@ -217,75 +183,7 @@ async function discover() {
       });
     }
   }
-  return { candidates, pending, prevFirstSeen };
-}
-
-function buildAssetsFromCandidates(candidates: Candidate[]) {
-  const byCompany = new Map<string, Candidate[]>();
-  for (const cand of candidates) byCompany.set(cand.company.id, [...(byCompany.get(cand.company.id) ?? []), cand]);
-  const usedIds = new Set(assets.map((a) => a.asset_id));
-
-  for (const [companyId, list] of byCompany) {
-    const company = companyById.get(companyId)!;
-    // union-find over name keys so "ISM001-055" and "rentosertib" collapse when the registry links them
-    const parent = new Map<string, string>();
-    const find = (k: string): string => {
-      if (!parent.has(k)) parent.set(k, k);
-      let r = k;
-      while (parent.get(r) !== r) r = parent.get(r)!;
-      return r;
-    };
-    const union = (a: string, b: string) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(rb, ra); };
-    for (const cand of list) {
-      const keys = [cand.picked.name, ...cand.picked.aliases].map(nameKey).filter((k) => k.length >= 3);
-      keys.forEach((k) => find(k));
-      for (const k of keys.slice(1)) union(keys[0], k);
-    }
-    const groups = new Map<string, Candidate[]>();
-    for (const cand of list) {
-      const root = find(nameKey(cand.picked.name));
-      groups.set(root, [...(groups.get(root) ?? []), cand]);
-    }
-
-    for (const group of groups.values()) {
-      const counts = new Map<string, number>();
-      for (const g of group) counts.set(g.picked.name, (counts.get(g.picked.name) ?? 0) + 1);
-      const name = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0];
-      const aliases = [...new Set(group.flatMap((g) => [g.picked.name, ...g.picked.aliases]))]
-        .filter((n) => nameKey(n) !== nameKey(name));
-      const trials = group.map((g) => g.trial).sort((a, b) => a.nct_id.localeCompare(b.nct_id));
-      const lead = leadTrial(trials)!;
-      const indication = lead.conditions.find((x) => guessArea([x], "") !== "Other") ?? lead.conditions[0] ?? "Not stated in registry";
-      let id = `${companyId}-${slugify(name)}`;
-      for (let n = 2; usedIds.has(id); n++) id = `${companyId}-${slugify(name)}-${n}`;
-      usedIds.add(id);
-      const asset: Asset = {
-        asset_id: id,
-        company_id: companyId,
-        name,
-        aliases,
-        indication,
-        therapeutic_area: guessArea(lead.conditions, lead.title) as Asset["therapeutic_area"],
-        modality: guessModality([name, ...aliases], group[0].picked.type, company.ai_modality_focus),
-        stage: "Preclinical",
-        ai_attribution: company.default_attribution,
-        attribution_basis: "Provisional",
-        nct_ids: trials.map((t) => t.nct_id),
-        trials,
-        trial_status: lead.overall_status,
-        primary_completion_date: lead.primary_completion_date,
-        partner: null,
-        verification_level: "API-Verified",
-        source_urls: trials.map((t) => ctgovUrl(t.nct_id)),
-        last_verified_at: NOW,
-        approval: null,
-        stage_override: null,
-        notes: "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated.",
-      };
-      asset.stage = deriveAssetStage(asset);
-      assets.push(asset);
-    }
-  }
+  return { pending, prevFirstSeen };
 }
 
 // ------------------------------------------------------------------ 3. openFDA
@@ -325,7 +223,7 @@ async function checkFda(pending: PendingItem[], prevFirstSeen: Map<string, strin
         linkedApps.add(app.application_number);
         emit({ date, type: "approval", company_id: a.company_id, asset_id: a.asset_id, nct_id: null, from: a.stage, to: "Approved",
           summary: `${company.name} · ${a.name}: FDA approval of ${brand} (${app.application_number}, applicant ${app.sponsor_name})`,
-          source_url: a.approval.source_url, origin: BOOTSTRAP ? "seed-reconstruction" : "sync" });
+          source_url: a.approval.source_url, origin: "sync" });
       }
     }
   }
@@ -352,75 +250,39 @@ async function checkFda(pending: PendingItem[], prevFirstSeen: Map<string, strin
   }
 }
 
-// ------------------------------------------------------------------ 4. derive + reconstruct
-function recomputeStages() {
-  for (const a of assets) {
-    const before = a.stage;
-    a.stage = deriveAssetStage(a);
-    const lt = leadTrial(a.trials);
-    a.trial_status = lt?.overall_status ?? null;
-    a.primary_completion_date = lt?.primary_completion_date ?? null;
-    for (const t of a.trials) if (!a.source_urls.includes(ctgovUrl(t.nct_id))) a.source_urls.push(ctgovUrl(t.nct_id));
+// ------------------------------------------------------------------ 4. derive
+function updateStages() {
+  for (const { company: c, asset, from, to } of recomputeStages(companies, assets)) {
     // Approvals already have their own event, dated to the FDA action.
-    if (!BOOTSTRAP && before !== a.stage && a.stage !== "Approved") {
-      const cname = companyById.get(a.company_id)?.name ?? a.company_id;
-      emit({ date: TODAY, type: "phase_change", company_id: a.company_id, asset_id: a.asset_id, nct_id: lt?.nct_id ?? null, from: before, to: a.stage,
-        summary: `${cname} · ${a.name} stage ${before} → ${a.stage}`, source_url: a.source_urls[0], origin: "sync" });
+    if (asset && to !== "Approved") {
+      emit({ date: TODAY, type: "phase_change", company_id: c.id, asset_id: asset.asset_id, nct_id: null, from, to,
+        summary: `${c.name} · ${asset.name} stage ${from} → ${to}`, source_url: asset.source_urls[0], origin: "sync" });
     }
-  }
-  for (const c of companies) {
-    const before = c.highest_stage;
-    c.highest_stage = deriveCompanyStage(assets.filter((a) => a.company_id === c.id));
-    if (!BOOTSTRAP && before !== c.highest_stage) {
-      const top = assets.find((a) => a.company_id === c.id && a.stage === c.highest_stage);
-      emit({ date: top?.approval?.approval_date ?? TODAY, type: "highest_stage_change", company_id: c.id, asset_id: top?.asset_id ?? null, nct_id: null, from: before, to: c.highest_stage,
-        summary: `${c.name} highest stage ${before} → ${c.highest_stage}`, source_url: top?.source_urls[0] ?? c.website, origin: "sync" });
-    }
-  }
-}
-
-/** Seed-time feed: real, dated registry events from the last 12 months. Nothing invented. */
-function reconstructRecentHistory() {
-  const cutoff = new Date(now.getTime() - 365 * 864e5).toISOString().slice(0, 10);
-  for (const a of assets) {
-    const cname = companyById.get(a.company_id)?.name ?? a.company_id;
-    for (const t of a.trials) {
-      const base = { company_id: a.company_id, asset_id: a.asset_id, nct_id: t.nct_id, source_url: ctgovUrl(t.nct_id), origin: "seed-reconstruction" as const };
-      if (t.first_posted && t.first_posted >= cutoff) {
-        emit({ ...base, date: t.first_posted, type: "trial_registered", from: null, to: t.stage,
-          summary: `${cname} · ${a.name}: new ${t.stage ?? ""} trial registered (${t.nct_id})`.replace("  ", " ") });
-      }
-      if (t.overall_status === "COMPLETED" && t.primary_completion_type === "ACTUAL" && t.primary_completion_date && t.primary_completion_date >= cutoff) {
-        emit({ ...base, date: t.primary_completion_date, type: "trial_completed", from: null, to: "COMPLETED",
-          summary: `${cname} · ${a.name}: ${t.stage ?? ""} trial ${t.nct_id} reached primary completion`.replace("  ", " ") });
-      }
-      if (["TERMINATED", "WITHDRAWN", "SUSPENDED"].includes(t.overall_status) && t.last_update_posted && t.last_update_posted >= cutoff) {
-        emit({ ...base, date: t.last_update_posted, type: "trial_stopped", from: null, to: t.overall_status,
-          summary: `${cname} · ${a.name}: ${t.nct_id} listed as ${human(t.overall_status)}` });
-      }
+    if (!asset) {
+      const top = assets.find((a) => a.company_id === c.id && a.stage === to);
+      emit({ date: top?.approval?.approval_date ?? TODAY, type: "highest_stage_change", company_id: c.id, asset_id: top?.asset_id ?? null, nct_id: null, from, to,
+        summary: `${c.name} highest stage ${from} → ${to}`, source_url: top?.source_urls[0] ?? c.website, origin: "sync" });
     }
   }
 }
 
 // ------------------------------------------------------------------ main
 async function main() {
-  console.log(`sync-trials ${BOOTSTRAP ? "(bootstrap) " : ""}${DRY ? "(dry run) " : ""}at ${NOW}`);
+  console.log(`sync-trials ${DRY ? "(dry run) " : ""}at ${NOW}`);
   const { checked, missing } = await refreshTracked();
   console.log(`refreshed ${checked} tracked trials; ${missing.length} missing from registry`);
 
-  const { candidates, pending, prevFirstSeen } = await discover();
-  if (BOOTSTRAP) buildAssetsFromCandidates(candidates);
-  console.log(`discovery: ${candidates.length} bootstrap candidates, ${pending.length} pending`);
+  const { pending, prevFirstSeen } = await discover();
+  console.log(`discovery: ${pending.length} pending`);
 
-  recomputeStages();
+  updateStages();
   await checkFda(pending, prevFirstSeen);
-  recomputeStages();
-  if (BOOTSTRAP) reconstructRecentHistory();
+  updateStages();
 
-  assets = assets.sort((a, b) => a.company_id.localeCompare(b.company_id) || a.asset_id.localeCompare(b.asset_id));
+  assets.sort((a, b) => a.company_id.localeCompare(b.company_id) || a.asset_id.localeCompare(b.asset_id));
   const allEvents = [...newEvents, ...changelog].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const pendingOut = { generated_at: NOW, items: pending.sort((a, b) => a.company_id.localeCompare(b.company_id) || a.key.localeCompare(b.key)) };
-  const state = { last_synced_at: NOW, ctgov_records_checked: checked, fda_queries: fdaQueries, changes_detected: newEvents.filter((e) => e.origin === "sync").length, openfda_last_updated: openFdaLastUpdated };
+  const state = { last_synced_at: NOW, ctgov_records_checked: checked, fda_queries: fdaQueries, changes_detected: newEvents.length, openfda_last_updated: openFdaLastUpdated };
 
   // Validate everything before touching disk: bad data never lands in git.
   CompaniesFile.parse(companies);
@@ -446,7 +308,7 @@ async function main() {
   }
 
   if (REPORT && !DRY) {
-    const input: ReportInput = { companies, assets, pending: pending, skipped, missing, fdaFindings, fdaNameOnly, sponsorNamesSeen, generatedAt: NOW };
+    const input: ReportInput = { companies, assets, pending, skipped, missing, fdaFindings, fdaNameOnly, generatedAt: NOW };
     writeReviewReport(join(ROOT, "NEEDS_REVIEW.md"), input);
     console.log("wrote NEEDS_REVIEW.md");
   }
@@ -460,7 +322,7 @@ function issueBody(items: PendingItem[]): string {
   return [
     `The daily sync found ${items.length} new registry or FDA record(s) that might belong to tracked companies.`,
     "",
-    "Nothing below has been added to the dataset. For each item, either add it to `data/assets.json` (new asset or existing asset's `nct_ids`) or add the NCT ID to the company's `excluded_nct_ids` so it is never proposed again.",
+    "Nothing below has been added to the dataset. Accept or reject each one with `npm run curate` (commands are in the README), then commit.",
     "",
     ...rows,
     "",

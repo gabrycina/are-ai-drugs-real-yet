@@ -12,13 +12,13 @@ export const metadata: Metadata = {
 /** Links the trial ID where it appears in the sentence instead of repeating it underneath. */
 function Summary({ e, name }: { e: ChangeEvent; name: string }) {
   const rest = e.summary.startsWith(name) ? e.summary.slice(name.length) : `: ${e.summary}`;
-  const [before, after] = e.nct_id && rest.includes(e.nct_id) ? rest.split(e.nct_id) : [rest, ""];
+  const at = e.nct_id ? rest.indexOf(e.nct_id) : -1;
   return (
     <p className={e.type === "approval" ? "font-semibold" : undefined}>
       <Link className="link" href={`/company/${e.company_id}`} prefetch={false}>{name}</Link>
-      {before}
-      {after || e.nct_id ? <a className="num link" href={e.source_url}>{e.nct_id}</a> : <> <a className="link" href={e.source_url}>Source</a></>}
-      {after}
+      {e.nct_id && at >= 0
+        ? <>{rest.slice(0, at)}<a className="num link" href={e.source_url}>{e.nct_id}</a>{rest.slice(at + e.nct_id.length)}</>
+        : <>{rest}. <a className="link" href={e.source_url}>Source</a></>}
     </p>
   );
 }

@@ -11,6 +11,7 @@ export type Row = {
   founded: number;
   country: string;
   status: string;
+  listed: boolean;
   stage: Stage;
   lead: { name: string; indication: string; partner: string | null } | null;
   assets: number;
@@ -37,6 +38,7 @@ export function toRow(c: Company, assets: Asset[]): Row {
     founded: c.founded_year,
     country: c.hq_country,
     status: statusLabel(c),
+    listed: c.status === "Public",
     stage: c.highest_stage,
     lead: lead ? { name: lead.name, indication: lead.indication, partner: lead.partner } : null,
     assets: own.length,
@@ -47,10 +49,13 @@ export function toRow(c: Company, assets: Asset[]): Row {
     modalities: [...new Set([c.ai_modality_focus, ...own.map((a) => a.modality)])],
     approved: approved.length,
     generativeApproved: approved.filter((a) => a.ai_attribution === "De Novo / Generative AI").length,
-    search: [c.name, c.ticker, c.hq_country, ...own.flatMap((a) => [a.name, ...a.aliases, a.indication, a.partner, ...a.nct_ids])]
-      .filter(Boolean).join(" ").toLowerCase(),
+    search: fold([c.name, c.ticker, c.hq_country, ...own.flatMap((a) => [a.name, ...a.aliases, a.indication, a.partner, ...a.nct_ids])]
+      .filter(Boolean).join(" ")),
   };
 }
+
+/** "Schrödinger" and "schrodinger" must find each other. */
+export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export const inCohort = (r: Row, cohort: Cohort) =>
   cohort === "all" || (cohort === "le2020") === (r.founded <= COHORT_CUTOFF_YEAR);
@@ -78,17 +83,17 @@ const SORT_VALUE: Record<SortKey, (r: Row) => string | number | null> = {
 };
 
 export function selectRows(rows: Row[], v: View): Row[] {
-  const needle = v.q.trim().toLowerCase();
+  const needles = fold(v.q).split(/\s+/);
   const value = SORT_VALUE[v.sort];
   return rows
     .filter(
       (r) =>
         inCohort(r, v.cohort) &&
-        r.search.includes(needle) &&
+        needles.every((n) => r.search.includes(n)) &&
         (!v.stage || bucketOf(r.stage) === v.stage) &&
         (!v.role || r.roles.includes(v.role)) &&
         (!v.modality || r.modalities.includes(v.modality)) &&
-        (!v.owner || (v.owner === "public") === r.status.includes(":")),
+        (!v.owner || (v.owner === "public") === r.listed),
     )
     .sort((a, b) => {
       const x = value(a), y = value(b);
@@ -115,7 +120,7 @@ export function headline(approved: number, generative: number): string[] {
 }
 
 export function usd(n: number): string {
-  return n >= 1e9 ? `$${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B` : `$${Math.round(n / 1e6)}M`;
+  return n >= 999.5e6 ? `$${(n / 1e9).toFixed(1).replace(/\.0$/, "")}B` : `$${Math.round(n / 1e6)}M`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

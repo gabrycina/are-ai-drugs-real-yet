@@ -10,9 +10,6 @@ import { DEFAULT_VIEW, parseView, viewUrl, type SortKey, type View } from "@/lib
 import { headline, inCohort, selectRows, summarize, usd, type Row } from "@/lib/view";
 import { BUCKET_BG, StageMark } from "./StageMark";
 
-/** Whether the table is one step back in history, so closing a company can return to it. */
-export const trackerHistory = { openedHere: false };
-
 const listeners = new Set<() => void>();
 function subscribe(notify: () => void) {
   listeners.add(notify);
@@ -84,8 +81,8 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
           <Select label="Public or private" value={view.owner} set={(owner) => update({ owner })} options={["public", "private"]} />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6">
-          <p className="flex items-center gap-4 text-sm text-muted" aria-live="polite">
-            <span className="tap">{shown.length} of {s.companies}</span>
+          <p className="flex items-center gap-4 text-sm text-muted">
+            <span className="tap" aria-live="polite">{shown.length} of {s.companies}</span>
             {filtered && <button className="btn link" onClick={clear}>Clear filters</button>}
           </p>
           <label className="tap cursor-pointer gap-2">
@@ -145,7 +142,6 @@ function CompanyLink({ row, view }: { row: Row; view: View }) {
   const prefetch = () => router.prefetch(href);
   return (
     <Link href={href} prefetch={false} scroll={false} onPointerEnter={prefetch} onFocus={prefetch}
-      onNavigate={() => { trackerHistory.openedHere = true; }}
       className="font-semibold after:absolute after:inset-0 hover:text-link">
       {row.name}<Pending />
     </Link>
