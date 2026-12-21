@@ -86,6 +86,16 @@ export function writeReviewReport(path: string, r: ReportInput) {
     for (const a of predates) L.push(`- ${esc(name(a.company_id))} · ${esc(a.name)}: ${a.trials.filter((t) => t.start_date).map((t) => `${t.nct_id} started ${t.start_date}`).join(", ")}`);
   }
 
+  // A drug can move forward in a different disease than the one it was first labelled with.
+  const stale = r.assets.filter((a) => {
+    const top = a.trials.filter((t) => t.stage === a.stage).map((t) => `${t.title} ${t.conditions.join(" ")}`).join(" ").toLowerCase();
+    return top && !(a.indication.toLowerCase().match(/[a-z]{5,}/g) ?? [top]).some((word) => top.includes(word));
+  });
+  if (stale.length) {
+    L.push("", "Disease label not found in the drug's most advanced trial (update `indication` and `therapeutic_area`):", "");
+    for (const a of stale) L.push(`- ${esc(name(a.company_id))} · ${esc(a.name)}: ${esc(a.indication)}`);
+  }
+
   L.push("", "## 5. Auto-created assets to sanity-check", "",
     "Trials were grouped into assets by intervention name (code names and registry 'other names' are merged). **Attribution tags are the company default, not checked per drug, unless marked Curated.** To curate one: set `ai_attribution`, switch `attribution_basis` to `Curated`, and add the receipt URL to `source_urls`. Also check therapeutic area and modality, which are keyword guesses.", "");
   for (const c of r.companies) {

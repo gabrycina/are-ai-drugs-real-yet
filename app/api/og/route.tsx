@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
 import { assets, rows, sync } from "@/lib/data";
 import { STAGE_BUCKETS, bucketOf, type StageBucket } from "@/lib/derive";
 import { SITE } from "@/lib/site";
-import { day } from "@/lib/view";
+import { day, summarize } from "@/lib/view";
 
 // Satori cannot read CSS variables: these repeat the tokens in globals.css.
 const FILL = ["#86b6ef", "#3987e5", "#1c5cab", "#d9480f", "#a9b1b9"];
@@ -31,12 +31,21 @@ export async function GET(req: NextRequest) {
   const fonts = [{ name: "Display", data: display, weight: 500 as const }, { name: "Sans", data: sans, weight: 400 as const }];
 
   if (!row) {
+    const s = summarize(rows);
+    const figures = [[s.drugs, "drugs"], [s.approved, "approved"], [s.generativeApproved, "AI-designed approvals"]] as const;
     return new ImageResponse(
       (
         <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Display", fontSize: 112, letterSpacing: -5, color: "#eaf4f1" }}>
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a picture, not a page */}
           <img src={`data:image/jpeg;base64,${still.toString("base64")}`} width={1200} height={630} style={{ position: "absolute", top: 0, left: 0 }} />
           {"Are AI drugs real yet?".split(" ").map((word) => <span key={word} style={{ margin: "0 12px" }}>{word}</span>)}
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 48, display: "flex", justifyContent: "center", fontFamily: "Sans", fontSize: 32, letterSpacing: 0 }}>
+            {figures.map(([n, label]) => (
+              <div key={label} style={{ display: "flex", alignItems: "baseline", margin: "0 32px" }}>
+                <span style={{ fontFamily: "Display", fontSize: 60, letterSpacing: -2, marginRight: 12, color: label === "approved" ? "#ff7d45" : "#eaf4f1" }}>{n}</span>{label}
+              </div>
+            ))}
+          </div>
         </div>
       ),
       { width: 1200, height: 630, fonts, headers: HEADERS },
