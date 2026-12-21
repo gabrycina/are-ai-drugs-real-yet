@@ -13,8 +13,8 @@ export const SITE = {
   handle: "@gabrycina",
   license: "CC BY 4.0",
   licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-  /** Flip to true after working through NEEDS_REVIEW.md: removes the banner and lets search engines index. */
-  launched: false,
+  /** False shows a "Data under review" banner and keeps search engines out. */
+  launched: true,
 };
 
 export type Cohort = "all" | "le2020" | "ge2021";
