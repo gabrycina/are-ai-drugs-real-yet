@@ -101,8 +101,9 @@ describe("site", { concurrency: 3 }, () => {
   test("the opening drop ends on the true counts, plays once, and its pills open companies", () =>
     visit("/", async (p) => {
       const scene = () => p.locator(".scene").evaluate((e) => e.scrollIntoView({ block: "center" }));
-      await scene();
       const counts = () => p.locator(".shelf .num").allTextContents();
+      assert.deepEqual(await counts(), [String(drugs.length), "0", "0", "0", "0"], "the answer should not show before the drop");
+      await scene();
       const moving = () => p.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       await p.waitForFunction(() => document.querySelector(".scene")?.getAttribute("data-ready") === "" && document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
