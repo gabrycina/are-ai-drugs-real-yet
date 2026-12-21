@@ -19,8 +19,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="antialiased">
+    <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
+        {/* A shared view (/?stage=...) opens on the data. Set before the first paint, so nothing moves. */}
+        <script dangerouslySetInnerHTML={{ __html: "if(location.search)document.documentElement.dataset.direct=''" }} />
         {PRELOAD.map((f) => <link key={f} rel="preload" href={`/fonts/${f}`} as="font" type="font/woff2" crossOrigin="anonymous" />)}
       </head>
       <body className="font-sans">
@@ -29,10 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Pre-launch preview. <a className="underline underline-offset-2" href={`${SITE.repo}/blob/main/NEEDS_REVIEW.md`}>Data under review</a>
           </p>
         )}
-        <header className="border-b border-rule">
+        <header className="site-header border-b border-rule">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 py-2 sm:px-6">
-            <Link href="/" className="tap font-serif text-lg font-semibold">{SITE.name}</Link>
+            <Link href="/" className="site-name tap font-serif text-lg font-semibold">{SITE.name}</Link>
             <nav className="flex gap-6">
+              <Link className="tap hover:text-link" href="/#companies">Companies</Link>
               <Link className="tap hover:text-link" href="/changelog">Clinical moves</Link>
               <Link className="tap hover:text-link" href="/methodology">Methodology</Link>
             </nav>
@@ -41,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 sm:px-6">{children}</main>
+        <main>{children}</main>
         <footer className="mt-16 border-t border-rule">
           <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted sm:px-6">
             <p className="flex flex-wrap gap-x-6">

@@ -51,11 +51,48 @@ const focused = (p: Page) => p.evaluate(() => document.activeElement?.textConten
 const total = companies.length;
 
 describe("site", { concurrency: 3 }, () => {
+  test("the film follows the scroll and its claims match the data", () =>
+    visit("/", async (p) => {
+      const reached = (shelf: number) => drugs.filter((d) => d.shelf >= shelf).length;
+      assert.deepEqual(await p.locator(".film-title").allTextContents(), ["Are AI drugs real yet?", `${drugs.length} drugs. ${total} companies.`, `${reached(2)} have reached Phase 2.`, reached(4) === 1 ? "One is approved." : `${reached(4)} are approved.`]);
+      await p.waitForSelector(".film video[data-ready]", { state: "attached" });
+      const at = (share: number) => p.evaluate(async (share) => {
+        const film = document.querySelector<HTMLElement>(".film")!, video = film.querySelector("video")!;
+        scrollTo(0, film.getBoundingClientRect().top + scrollY + share * (film.offsetHeight - innerHeight));
+        await new Promise((r) => setTimeout(r, 1200));
+        return video.currentTime / video.duration;
+      }, share);
+      for (const share of [0.5, 1, 0]) assert.ok(Math.abs((await at(share)) - share) < 0.03, `at ${share}`);
+    }));
+
+  test("shared views and direct company links skip the film", async () => {
+    await visit("/?stage=Approved", async (p) => {
+      assert.equal(await p.locator(".film").isVisible(), false);
+      assert.ok(await p.getByRole("link", { name: "Are AI Drugs Real Yet?" }).isVisible());
+    });
+    await visit("/company/relay", async (p) => assert.equal(await p.locator(".film").count(), 0));
+  });
+
+  test("opening a company from the table keeps your place on the page", () =>
+    visit("/", async (p) => {
+      await p.locator("tbody tr").nth(10).scrollIntoViewIfNeeded();
+      const y = () => p.evaluate(() => scrollY);
+      const before = await y();
+      await p.locator("tbody tr").nth(10).locator("th a").click();
+      await opened(p);
+      assert.equal(await y(), before);
+      await p.keyboard.press("Escape");
+      await closed(p);
+      assert.equal(await y(), before);
+    }));
+
   test("the opening drop ends on the true counts, plays once, and its pills open companies", () =>
     visit("/", async (p) => {
+      const scene = () => p.locator(".scene").evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await scene();
       const counts = () => p.locator(".shelf .num").allTextContents();
       const moving = () => p.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
-      await p.waitForFunction(() => document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().length);
+      await p.waitForFunction(() => document.querySelector(".scene")?.getAttribute("data-ready") === "" && document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
       const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
       assert.deepEqual(await counts(), expected);
       assert.equal(await p.locator(".pill").count(), drugs.length);
@@ -66,13 +103,17 @@ describe("site", { concurrency: 3 }, () => {
       await opened(p);
       assert.equal(url(p).pathname, `/company/${approved.companyId}`);
       await p.goto(BASE, { waitUntil: "networkidle" });
+      await scene();
+      await p.waitForTimeout(300);
       assert.equal(await moving(), false, "it should not replay on a second visit");
       await p.getByRole("button", { name: "Replay" }).click();
       assert.equal(await moving(), true);
     }));
 
-  test("with reduced motion the scene is simply there", () =>
+  test("with reduced motion the film is a still and the scene is simply there", () =>
     visit("/", async (p) => {
+      assert.equal(await p.locator(".film video").evaluate((v: HTMLVideoElement) => v.src), "");
+      assert.ok(await p.getByRole("heading", { level: 1 }).isVisible());
       assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
       assert.ok(await p.locator(".pill").last().isVisible());
       assert.equal(await p.getByRole("button", { name: "Replay" }).isVisible(), false);

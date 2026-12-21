@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { SHELVES, headline, type Drug } from "@/lib/view";
+import { SHELVES, type Drug } from "@/lib/view";
 
 const COLOR = ["var(--color-stage-0)", "var(--color-stage-1)", "var(--color-stage-1)", "var(--color-stage-2)", "var(--color-stage-3)"];
 const LAST = SHELVES.length - 1;
@@ -26,22 +26,28 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
   const running = useRef<{ stop: () => void }>(null);
   const [open, setOpen] = useState<number>(LAST); // the shelf the drop has got to
   const [hot, setHot] = useState<{ drug: Drug; x: number; y: number } | null>(null);
-  const approved = drugs.filter((d) => d.shelf === LAST).length;
 
   const play = useCallback(() => {
     running.current?.stop();
     setHot(null);
+    scene.current!.dataset.ready = "";
     running.current = drop(scene.current!, setOpen);
   }, []);
 
   useLayoutEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!still && location.pathname === "/" && !location.search && !sessionStorage.getItem(SEEN)) play();
+    const el = scene.current!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const plays = !still && location.pathname === "/" && !location.search && !sessionStorage.getItem(SEEN);
+    el.dataset.ready = plays ? "waiting" : "";
+    // The film comes first, so the drop waits until its shelves are on screen.
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
       sessionStorage.setItem(SEEN, "1");
-      scene.current!.dataset.ready = "";
-    });
-    return () => { cancelAnimationFrame(frame); running.current?.stop(); };
+      play();
+    }, { threshold: 0.35 });
+    if (plays) seen.observe(el);
+    return () => { seen.disconnect(); running.current?.stop(); };
   }, [play]);
 
   const find = (e: React.PointerEvent | React.MouseEvent, reach: number) => {
@@ -57,10 +63,10 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
   };
 
   return (
-    <section className="grid pt-6 sm:pt-10 xl:grid-cols-[auto_1fr] xl:gap-x-10">
-      <h1 className="whitespace-nowrap font-serif text-3xl font-semibold">{headline(drugs.length, approved).map((line) => <span key={line} className="block">{line}</span>)}</h1>
+    <section className="grid pt-10 sm:pt-16 xl:grid-cols-[auto_1fr] xl:gap-x-10">
+      <h2 className="font-serif text-2xl font-semibold">Here is every one of them.</h2>
       <div className="order-1 mt-6 xl:order-none xl:mt-0 xl:mb-3 xl:max-w-sm xl:self-end xl:justify-self-end">
-        <p className="text-lg text-muted">Each pill is a real drug from one of {companies} AI-first companies, resting at the furthest stage it has reached.</p>
+        <p className="text-lg text-muted">{drugs.length} pills, one per drug, from {companies} companies. Each rests at the furthest stage it has reached.</p>
         <a className="link tap" href="#companies">Go to the companies</a>
       </div>
 

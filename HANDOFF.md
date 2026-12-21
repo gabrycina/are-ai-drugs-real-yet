@@ -44,3 +44,8 @@ The README covers commands. Use `npm run curate` where it has a command and edit
 ## Done when
 
 Every drug at Phase 2/3 or later has a curated attribution, the pending queue is empty, every company fact is sourced or blank, and the owner has answered the two questions.
+
+## Opening film
+
+`components/Film.tsx` plays `public/film/*.mp4` by scroll position. The numbers over it are page text from the data. How to re-render it: `film/README.md`.
+Safari needs `preload="auto"` set before it decodes a first picture; test any change there in WebKit too.
