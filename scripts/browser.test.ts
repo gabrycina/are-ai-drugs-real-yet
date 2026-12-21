@@ -83,6 +83,10 @@ describe("site", { concurrency: 3 }, () => {
       assert.ok(await p.getByRole("link", { name: "Are AI Drugs Real Yet?" }).isVisible());
     });
     await visit("/company/relay", async (p) => assert.equal(await p.locator(".film").count(), 0));
+    await visit("/?utm_source=post&fbclid=1", async (p) => {
+      assert.equal(await p.locator(".film").isVisible(), true, "a campaign tag is not a shared view");
+      assert.equal(await p.locator(".shelf:last-child .num").textContent(), "0", "and the drop still waits");
+    });
   });
 
   test("opening a company from the table keeps your place on the page", () =>

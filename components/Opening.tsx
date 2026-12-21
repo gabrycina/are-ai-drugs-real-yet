@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
+import { VIEW_LINK } from "@/lib/url-state";
 import { SHELVES, type Drug } from "@/lib/view";
 
 const LAST = SHELVES.length - 1;
@@ -31,19 +32,20 @@ export function Opening({ drugs, hrefFor, children, share, figures }: { drugs: D
   useLayoutEffect(() => {
     const el = scene.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const plays = !still && location.pathname === "/" && !location.search && !sessionStorage.getItem(SEEN);
+    const plays = !still && location.pathname === "/" && !VIEW_LINK.test(location.search) && !sessionStorage.getItem(SEEN);
     el.dataset.ready = plays ? "waiting" : "";
     let stop = () => {};
     // The film comes first, so the drop waits until its shelves are on screen.
     const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return setOpen(0); // the counts wait at the start, not on the answer
+      if (!e.isIntersecting) return void (plays && setOpen(0)); // the counts wait at the start, not on the answer
       seen.disconnect();
-      sessionStorage.setItem(SEEN, "1");
       track("reached_data");
+      if (!plays) return;
+      sessionStorage.setItem(SEEN, "1");
       el.dataset.ready = "";
       stop = drop(el, setOpen);
     }, { threshold: 0.35 });
-    if (plays) seen.observe(el);
+    if (location.pathname === "/") seen.observe(el);
     return () => { seen.disconnect(); stop(); };
   }, []);
 
