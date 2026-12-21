@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { SHELVES, type Drug } from "@/lib/view";
 
 const LAST = SHELVES.length - 1;
@@ -19,37 +19,31 @@ const noise = (i: number, salt: number) => { const x = Math.sin(i * 12.9898 + sa
  * drop only moves pills from where they start to where they already are, so the
  * scene is complete without JavaScript or motion and never shifts the page.
  */
-export function Opening({ drugs, hrefFor, children, figures }: { drugs: Drug[]; hrefFor: (companyId: string) => string; children: React.ReactNode; figures: React.ReactNode }) {
+export function Opening({ drugs, hrefFor, children, share, figures }: { drugs: Drug[]; hrefFor: (companyId: string) => string; children: React.ReactNode; share: React.ReactNode; figures: React.ReactNode }) {
   const router = useRouter();
   const scene = useRef<HTMLDivElement>(null);
-  const running = useRef<{ stop: () => void }>(null);
   const [open, setOpen] = useState<number>(LAST); // the shelf the drop has got to
   const [hot, setHot] = useState<{ drug: Drug; x: number; y: number } | null>(null);
 
   const count = (test: (d: Drug) => boolean) => drugs.filter(test).length;
-
-  const play = useCallback(() => {
-    running.current?.stop();
-    setHot(null);
-    scene.current!.dataset.ready = "";
-    running.current = drop(scene.current!, setOpen);
-  }, []);
 
   useLayoutEffect(() => {
     const el = scene.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const plays = !still && location.pathname === "/" && !location.search && !sessionStorage.getItem(SEEN);
     el.dataset.ready = plays ? "waiting" : "";
+    let stop = () => {};
     // The film comes first, so the drop waits until its shelves are on screen.
     const seen = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       seen.disconnect();
       sessionStorage.setItem(SEEN, "1");
-      play();
+      el.dataset.ready = "";
+      stop = drop(el, setOpen);
     }, { threshold: 0.35 });
     if (plays) seen.observe(el);
-    return () => { seen.disconnect(); running.current?.stop(); };
-  }, [play]);
+    return () => { seen.disconnect(); stop(); };
+  }, []);
 
   const find = (e: React.PointerEvent | React.MouseEvent, reach: number) => {
     let best: HTMLElement | null = null;
@@ -117,9 +111,10 @@ export function Opening({ drugs, hrefFor, children, figures }: { drugs: Drug[]; 
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mt-6">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:mt-6">
         {children}
-        <button className="btn film-link motion-reduce:hidden" onClick={play}>Replay</button>
+        {/* Arrives with the last pill, when the question has just been answered. */}
+        <div className="landing max-sm:w-full" data-waiting={open < LAST || undefined}>{share}</div>
       </div>
       {figures}
     </section>
@@ -131,7 +126,7 @@ function Key({ kind, label, n }: { kind: string; label: string; n: number }) {
 }
 
 /** Plays the drop over the finished layout. Only transforms are animated. */
-function drop(scene: HTMLElement, onShelf: (shelf: number) => void) {
+function drop(scene: HTMLElement, onShelf: (shelf: number) => void): () => void {
   const piles = [...scene.querySelectorAll<HTMLElement>(".pile")];
   const pills = piles.flatMap((pile, shelf) => [...pile.querySelectorAll<HTMLElement>(".pill")].map((el) => ({ el, shelf, end: el.getBoundingClientRect() })));
   const gap = parseFloat(getComputedStyle(piles[0]).columnGap);
@@ -189,5 +184,5 @@ function drop(scene: HTMLElement, onShelf: (shelf: number) => void) {
     onShelf(LAST);
   };
   addEventListener("resize", stop, { once: true });
-  return { stop };
+  return stop;
 }

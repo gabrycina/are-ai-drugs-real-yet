@@ -3,9 +3,10 @@ import { ctgovUrl } from "@/lib/derive";
 import type { Asset, Company, Trial } from "@/lib/schema";
 import { SITE, disputeUrl } from "@/lib/site";
 import { day, statusLabel, usd, words } from "@/lib/view";
+import { Share } from "./Share";
 import { StageMark } from "./StageMark";
 
-export function CompanyDetail({ company: c, assets }: { company: Company; assets: Asset[] }) {
+export function CompanyDetail({ company: c, assets, post }: { company: Company; assets: Asset[]; post: string }) {
   const facts: [string, React.ReactNode][] = [
     ["Highest stage", c.highest_stage],
     ["Status", c.ticker ?? words(statusLabel(c))],
@@ -31,6 +32,7 @@ export function CompanyDetail({ company: c, assets }: { company: Company; assets
         )}
         {c.funding_note && <p>Funding as of {day(c.funding_as_of)}. {c.funding_note}.</p>}
       </div>
+      <Share className="mt-4" url={`${SITE.url}/company/${c.id}`} text={post} />
       <p className="mt-2 flex flex-wrap gap-x-6">
         <a className="link tap" href={disputeUrl(c.name)}>Dispute or submit a receipt</a>
         <a className="link tap" href={SITE.x}>Reply to {SITE.handle}</a>
