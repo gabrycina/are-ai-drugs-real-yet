@@ -126,7 +126,7 @@ export function Tracker({ rows, drugs, year, share }: { rows: Row[]; drugs: Drug
                 <td className="num hidden py-3 pr-6 text-right sm:table-cell">{r.assets}</td>
                 <td className="num hidden py-3 pr-6 text-right lg:table-cell">{r.founded}</td>
                 <td className="hidden py-3 pr-6 text-right sm:table-cell">
-                  {r.funding && r.fundingUrl ? <a className="num link relative z-10" href={r.fundingUrl}>{usd(r.funding)}</a> : <span className="text-sm text-muted">No source</span>}
+                  {r.funding && r.fundingUrl ? <a className="num link relative z-10" href={r.fundingUrl}>{usd(r.funding)}</a> : <span className="whitespace-nowrap text-sm text-muted">No source</span>}
                 </td>
                 <td className="pt-0.5 text-right"><a className="link tap relative z-10 text-sm" aria-label={`Dispute or submit a receipt for ${r.name}`} href={disputeUrl(r.name)}>Dispute</a></td>
               </tr>
