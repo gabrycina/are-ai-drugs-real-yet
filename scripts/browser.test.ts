@@ -7,7 +7,9 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { after, before, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
-import companies from "../data/companies.json";
+import { companies, drugs } from "../lib/data";
+import { pace } from "../lib/film";
+import { SHELVES } from "../lib/view";
 
 const PORT = 4391;
 const BASE = process.env.BASE ?? `http://localhost:${PORT}`;
@@ -50,6 +52,87 @@ const focused = (p: Page) => p.evaluate(() => document.activeElement?.textConten
 const total = companies.length;
 
 describe("site", { concurrency: 3 }, () => {
+  test("the film follows the scroll, one title at a time", () =>
+    visit("/", async (p) => {
+      await p.waitForSelector(".film[data-playing]", { state: "attached" });
+      // One title at a time, and the film never gives away the answer.
+      const showing = () => p.locator(".film-title").evaluateAll((all) => all.filter((e) => +getComputedStyle(e).opacity > 0.5).map((e) => e.textContent));
+      assert.doesNotMatch((await p.locator(".film-title").allTextContents()).join(" "), /\d|approved/);
+      for (const share of [1 / 3, 2 / 3, 1, 0]) {
+        await p.evaluate((share) => {
+          const film = document.querySelector<HTMLElement>(".film")!;
+          scrollTo(0, film.getBoundingClientRect().top + scrollY + share * (film.offsetHeight - innerHeight));
+        }, share);
+        // Waits for the camera to arrive: machines without a graphics card draw few frames a second.
+        await p.waitForFunction((goal) => {
+          const video = document.querySelector<HTMLVideoElement>(".film video")!;
+          return Math.abs(video.currentTime / video.duration - goal) < 0.01;
+        }, pace(share));
+        assert.equal((await showing()).length, 1, `one title at ${share}`);
+      }
+      // Nothing scrolls, yet the molecules keep moving.
+      const look = async () => (await p.locator(".film-stage").screenshot()).toString("base64");
+      const before = await look();
+      await p.waitForTimeout(700);
+      assert.notEqual(await look(), before);
+    }));
+
+  test("shared views and direct company links skip the film", async () => {
+    await visit("/?stage=Approved", async (p) => {
+      assert.equal(await p.locator(".film").isVisible(), false);
+      assert.ok(await p.getByRole("link", { name: "Are AI Drugs Real Yet?" }).isVisible());
+    });
+    await visit("/company/relay", async (p) => assert.equal(await p.locator(".film").count(), 0));
+  });
+
+  test("opening a company from the table keeps your place on the page", () =>
+    visit("/", async (p) => {
+      await p.locator("tbody tr").nth(10).scrollIntoViewIfNeeded();
+      const y = () => p.evaluate(() => scrollY);
+      const before = await y();
+      await p.locator("tbody tr").nth(10).locator("th a").click();
+      await opened(p);
+      assert.equal(await y(), before);
+      await p.keyboard.press("Escape");
+      await closed(p);
+      assert.equal(await y(), before);
+    }));
+
+  test("the opening drop ends on the true counts, plays once, and its pills open companies", () =>
+    visit("/", async (p) => {
+      const scene = () => p.locator(".scene").evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await scene();
+      const counts = () => p.locator(".shelf .num").allTextContents();
+      const moving = () => p.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
+      await p.waitForFunction(() => document.querySelector(".scene")?.getAttribute("data-ready") === "" && document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
+      const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
+      assert.deepEqual(await counts(), expected);
+      assert.equal(await p.locator(".scene .pill").count(), drugs.length);
+      assert.equal(await p.locator(".scene .pill-ai").count(), drugs.filter((d) => d.aiDesigned).length);
+      await p.locator(".shelf:last-child .pill").hover();
+      const approved = drugs.find((d) => d.shelf === SHELVES.length - 1)!;
+      await p.locator(".scene a", { hasText: approved.name }).waitFor();
+      await p.locator(".shelf:last-child .pill").click();
+      await opened(p);
+      assert.equal(url(p).pathname, `/company/${approved.companyId}`);
+      await p.goto(BASE, { waitUntil: "networkidle" });
+      await scene();
+      await p.waitForTimeout(300);
+      assert.equal(await moving(), false, "it should not replay on a second visit");
+      await p.getByRole("button", { name: "Replay" }).click();
+      assert.equal(await moving(), true);
+    }));
+
+  test("with reduced motion the film is a still and the scene is simply there", () =>
+    visit("/", async (p) => {
+      assert.equal(await p.locator(".film video").evaluate((v: HTMLVideoElement) => v.src), "");
+      assert.equal(await p.locator(".film-title").evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity === "1").length), 4);
+      assert.ok(await p.getByRole("heading", { level: 1 }).isVisible());
+      assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+      assert.ok(await p.locator(".scene .pill").last().isVisible());
+      assert.equal(await p.getByRole("button", { name: "Replay" }).isVisible(), false);
+    }, { reducedMotion: "reduce" }));
+
   test("search is kept in the address, through refresh, open and close", () =>
     visit("/", async (p) => {
       await p.locator("input[type=search]").pressSequentially("zasocitinib");

@@ -29,14 +29,14 @@ export default function Changelog() {
   const began = changelog.reduce((min, e) => (e.detected_at < min ? e.detected_at : min), changelog[0].detected_at);
   return (
     <div className="max-w-3xl py-10 sm:py-16">
-      <h1 className="font-serif text-2xl font-semibold">Clinical moves</h1>
+      <h1 className="font-display text-2xl font-medium">Clinical moves</h1>
       <p className="mt-4 text-lg text-muted">
         Daily tracking began {day(began)}. Earlier entries are rebuilt from registry and FDA dates.
       </p>
       <p className="flex gap-6"><a className="link tap" href="/feed.xml">RSS</a><a className="link tap" href="/feed.json">JSON feed</a></p>
       {[...months].map(([month, events]) => (
         <section key={month} className="mt-8">
-          <h2 className="border-b border-ink pb-2 font-serif text-lg font-semibold">{day(month)}</h2>
+          <h2 className="border-b border-ink pb-2 font-display text-lg font-medium">{day(month)}</h2>
           <ol>
             {events.map((e) => (
               <li key={e.id} className="gap-6 border-b border-rule py-4 sm:flex">

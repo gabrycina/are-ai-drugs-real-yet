@@ -4,11 +4,12 @@ import Link, { useLinkStatus } from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { ATTRIBUTIONS, MODALITIES } from "@/lib/constants";
-import { STAGE_BUCKETS, baselineStageAt, type StageBucket } from "@/lib/derive";
+import { STAGE_BUCKETS, baselineStageAt } from "@/lib/derive";
 import { COHORTS, disputeUrl } from "@/lib/site";
 import { DEFAULT_VIEW, parseView, viewUrl, type SortKey, type View } from "@/lib/url-state";
-import { headline, inCohort, selectRows, summarize, usd, type Row } from "@/lib/view";
-import { BUCKET_BG, StageMark } from "./StageMark";
+import { inCohort, selectRows, summarize, usd, type Drug, type Row } from "@/lib/view";
+import { Opening } from "./Opening";
+import { StageMark } from "./StageMark";
 
 const listeners = new Set<() => void>();
 function subscribe(notify: () => void) {
@@ -34,39 +35,33 @@ function useView(): [View, (patch: Partial<View>) => void] {
   return [view, update];
 }
 
-export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
+export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; year: number }) {
   const [view, update] = useView();
   const s = useMemo(() => summarize(rows.filter((r) => inCohort(r, view.cohort))), [rows, view.cohort]);
+  const inScene = useMemo(() => drugs.filter((d) => inCohort(d, view.cohort)), [drugs, view.cohort]);
   const shown = useMemo(() => selectRows(rows, view), [rows, view]);
   const clear = () => update({ q: "", stage: "", role: "", modality: "", owner: "" });
   const filtered = view.q || view.stage || view.role || view.modality || view.owner;
 
   return (
     <>
-      <section className="pt-10 sm:pt-16">
-        <h1 className="max-w-4xl text-balance font-serif text-2xl font-semibold">{headline(s.approved, s.generativeApproved).map((line) => <span key={line} className="inline-block">{line}&nbsp;</span>)}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted">
-          The progress of {s.companies} AI-first drug companies, checked daily against ClinicalTrials.gov and openFDA.
-        </p>
-        <div role="group" aria-label="Company cohort" className="mt-6 inline-flex rounded-sm border border-ink">
+      <Opening drugs={inScene} hrefFor={(id) => viewUrl(view, `/company/${id}`)} figures={
+        <dl aria-label="Key figures" className="mt-16 grid grid-cols-3 gap-x-4 sm:gap-x-6">
+          <Figure value={String(s.companies)} label="Companies" />
+          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} sourced`} />
+          <Figure value={String(s.generativeApproved)} label="AI-designed approvals" />
+        </dl>
+      }>
+        <div role="group" aria-label="Company cohort" className="inline-flex rounded-sm border border-paper/40">
           {COHORTS.map((c) => (
-            <button key={c.id} aria-pressed={view.cohort === c.id} onClick={() => update({ cohort: c.id })} className="btn px-4 aria-pressed:bg-ink aria-pressed:text-paper">{c.label}</button>
+            <button key={c.id} aria-pressed={view.cohort === c.id} onClick={() => update({ cohort: c.id })} className="btn px-4 aria-pressed:bg-paper aria-pressed:text-ink">{c.label}</button>
           ))}
         </div>
-      </section>
+      </Opening>
 
-      <section aria-label="Key figures" className="mt-10 border-y border-ink py-6">
-        <dl className="grid grid-cols-3 gap-x-4 sm:gap-x-6">
-          <Figure value={String(s.companies)} label="Companies tracked" />
-          <Figure value={s.funded ? usd(s.capital) : "None"} label={`Verified capital, ${s.funded} ${s.funded === 1 ? "company" : "companies"} sourced`} />
-          <Figure value={String(s.generativeApproved)} label="Pure generative-AI approvals" />
-        </dl>
-        <StageBar counts={s.stages} />
-      </section>
-
-      <section className="mt-16" aria-labelledby="companies">
+      <section className="mt-6" aria-labelledby="companies">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 id="companies" className="font-serif text-xl font-semibold">Companies</h2>
+          <h2 id="companies" className="font-display text-xl font-medium">Companies</h2>
           <p className="flex gap-x-4 text-sm">
             <a className="link tap" href="/export/companies.csv" download>Companies CSV</a>
             <a className="link tap" href="/export/assets.csv" download>Drugs CSV</a>
@@ -103,6 +98,7 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
               <SortHead k="name" view={view} update={update}>Company</SortHead>
               <SortHead k="stage" view={view} update={update} className="w-28 min-[360px]:w-36 sm:w-56">Stage</SortHead>
               <th scope="col" className="hidden pr-6 font-normal md:table-cell">Lead drug</th>
+              <th scope="col" className="hidden pr-6 font-normal lg:table-cell">Designed by</th>
               <SortHead k="assets" view={view} update={update} className="hidden text-right sm:table-cell">Drugs</SortHead>
               <SortHead k="founded" view={view} update={update} className="hidden text-right lg:table-cell">Founded</SortHead>
               <SortHead k="funding" view={view} update={update} className="hidden text-right sm:table-cell">Funding</SortHead>
@@ -116,10 +112,11 @@ export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
                   <CompanyLink row={r} view={view} />
                   <span className="block text-sm text-muted">{r.country}, {r.status}</span>
                 </th>
-                <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} /></td>
+                <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} />{r.lead && <p className="mt-1 text-sm text-muted lg:hidden">Designed by {r.lead.designer}{!r.lead.checked && " (unchecked)"}</p>}</td>
                 <td className="hidden max-w-xs py-3 pr-6 md:table-cell">
                   {r.lead ? <>{r.lead.name}<span className="block text-sm text-muted">{r.lead.indication}{r.lead.partner && `, with ${r.lead.partner}`}</span></> : <span className="text-muted">No registered trials</span>}
                 </td>
+                <td className="hidden whitespace-nowrap py-3 pr-6 lg:table-cell">{r.lead && <><span className="block first-letter:uppercase">{r.lead.designer}</span><span className="block text-sm text-muted">{r.lead.checked ? "Checked" : "Unchecked"}</span></>}</td>
                 <td className="num hidden py-3 pr-6 text-right sm:table-cell">{r.assets}</td>
                 <td className="num hidden py-3 pr-6 text-right lg:table-cell">{r.founded}</td>
                 <td className="hidden py-3 pr-6 text-right sm:table-cell">
@@ -157,27 +154,9 @@ function Pending() {
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex flex-col-reverse justify-end">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="num text-xl">{value}</dd>
+      <dt className="text-sm">{label}</dt>
+      <dd className="num text-2xl">{value}</dd>
     </div>
-  );
-}
-
-function StageBar({ counts }: { counts: Record<StageBucket, number> }) {
-  return (
-    <figure className="mt-6">
-      <div className="flex h-8 gap-0.5" aria-hidden>
-        {STAGE_BUCKETS.map((b) => counts[b] > 0 && <div key={b} title={`${b}: ${counts[b]}`} className={`${BUCKET_BG[b]} min-w-1`} style={{ flexGrow: counts[b], flexBasis: 0 }} />)}
-      </div>
-      <figcaption>
-        <span className="sr-only">Companies by highest stage</span>
-        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-          {STAGE_BUCKETS.map((b) => (
-            <li key={b} className="flex items-center gap-2"><span aria-hidden className={`${BUCKET_BG[b]} size-3`} />{b} <span className="num">{counts[b]}</span></li>
-          ))}
-        </ul>
-      </figcaption>
-    </figure>
   );
 }
 

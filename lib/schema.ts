@@ -152,6 +152,10 @@ export const AssetSchema = z
     stage: Stage,
     ai_attribution: Attribution,
     attribution_basis: AttributionBasis,
+    /** Where the curated tag comes from. Absent while the tag is only the company default. */
+    attribution_source_url: Url.optional(),
+    /** What that source says about how the drug was designed, as one plain sentence. */
+    attribution_note: z.string().min(10).optional(),
     nct_ids: z.array(NCT),
     trials: z.array(TrialSchema),
     trial_status: TrialStatus.nullable(),
@@ -170,6 +174,9 @@ export const AssetSchema = z
   })
   .strict()
   .superRefine((a, ctx) => {
+    if ((a.attribution_basis === "Curated") !== !!a.attribution_source_url) {
+      ctx.addIssue({ code: "custom", message: "a Curated attribution needs attribution_source_url, and only that", path: ["attribution_source_url"] });
+    }
     if (a.nct_ids.length === 0 && a.source_urls.length === 0) {
       ctx.addIssue({
         code: "custom",

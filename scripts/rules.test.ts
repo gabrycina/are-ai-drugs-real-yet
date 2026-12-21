@@ -4,12 +4,13 @@ import { test } from "node:test";
 import * as fc from "fast-check";
 import { ATTRIBUTIONS, MODALITIES, STAGES, STAGE_RANK } from "../lib/constants";
 import { cell } from "../lib/csv";
-import { assets, companies, rows } from "../lib/data";
+import { assets, companies, drugs, rows } from "../lib/data";
 import { STAGE_BUCKETS, STAGE_COUNTING_STATUSES, deriveAssetStage, deriveCompanyStage, stageFromPhases } from "../lib/derive";
 import { AssetSchema, CompanySchema, TRIAL_STATUSES, type Trial } from "../lib/schema";
 import { COHORTS } from "../lib/site";
 import { DEFAULT_VIEW, SORT_KEYS, parseView, viewUrl, type View } from "../lib/url-state";
-import { headline, inCohort, selectRows, summarize, usd } from "../lib/view";
+import { RESTS, glide, pace } from "../lib/film";
+import { SHELVES, inCohort, selectRows, summarize, usd } from "../lib/view";
 import { matchesAlias, nameKey } from "./lib/match";
 import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
 
@@ -74,7 +75,6 @@ test("filtering and sorting never invent, repeat or misplace a company", () =>
 test("the headline numbers add up for every cohort", () => {
   for (const { id } of COHORTS) {
     const s = summarize(rows.filter((r) => inCohort(r, id)));
-    assert.equal(Object.values(s.stages).reduce((a, b) => a + b, 0), s.companies);
     assert.ok(s.generativeApproved <= s.approved);
   }
   const size = (id: "all" | "le2020" | "ge2021") => rows.filter((r) => inCohort(r, id)).length;
@@ -85,6 +85,13 @@ test("the lead drug shown is the one that sets the company's stage", () => {
   for (const r of rows.filter((x) => x.lead)) {
     assert.ok(assets.some((a) => a.company_id === r.id && a.name === r.lead!.name && a.stage === r.stage), r.name);
   }
+});
+
+test("the opening scene shows every drug once, on the shelf its trials support", () => {
+  assert.equal(drugs.length, assets.length);
+  assert.ok(drugs.every((d) => SHELVES[d.shelf]), "every drug has a shelf");
+  assert.equal(drugs.filter((d) => d.shelf === SHELVES.length - 1).length, assets.filter((a) => a.approval).length);
+  for (const d of drugs.filter((x) => x.stage === "Discontinued")) assert.notEqual(d.reached, "Discontinued");
 });
 
 test("a trial that has not started never changes a stage", () =>
@@ -157,14 +164,10 @@ test("exported cells survive a round trip and cannot run as formulas", () =>
     if (/[",\r\n]/.test(s)) assert.ok(out.startsWith('"'));
   }));
 
-test("money and headline wording hold at every size", () => {
+test("money reads well at every size", () => {
   check(fc.integer({ min: 1e6, max: 2e11 }), (n) => {
     const m = usd(n).match(/^\$(\d+(?:\.\d)?)([MB])$/);
     assert.ok(m && (m[2] === "B" || Number(m[1]) < 1000), usd(n));
-  });
-  check(fc.tuple(fc.nat(30), fc.nat(30)), ([a, b]) => {
-    const text = headline(Math.max(a, b), Math.min(a, b)).join(" ");
-    assert.ok(!/undefined|NaN/.test(text) && text.endsWith("."), text);
   });
 });
 
@@ -174,4 +177,25 @@ test("the schema refuses funding without a source and drugs without a receipt", 
   assert.ok(!CompanySchema.safeParse({ ...c, funding_source_url: null }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], nct_ids: [], trials: [], source_urls: [] }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], stage: "Approved", approval: null }).success);
+});
+
+test("the film's pace always moves forward, rests at each title and rushes between them", () => {
+  const step = 1 / 600;
+  const speed = (x: number) => (pace(x + step) - pace(x)) / step;
+  for (let x = 0; x < 1; x += step) assert.ok(pace(Math.min(x + step, 1)) > pace(x), `stalls at ${x}`);
+  RESTS.forEach((rest, i) => assert.ok(Math.abs(pace(i / (RESTS.length - 1)) - rest) < 1e-9));
+  assert.ok(speed(1 / 2) > 5 * speed(1 / 3));
+});
+
+test("the camera speeds up, slows down and settles without overshooting, at any frame rate", () => {
+  for (const fps of [4, 30, 60, 120]) {
+    let c = { at: 0, speed: 0 }, top = 0, topAt = 0;
+    for (let i = 1; i <= fps * 3; i++) {
+      c = glide(c, 1, 1 / fps);
+      assert.ok(c.at <= 1 + 1e-9);
+      if (c.speed > top) [top, topAt] = [c.speed, i / fps];
+    }
+    assert.ok(topAt > 0.1 && topAt < 0.3, `fastest at ${topAt}s at ${fps} fps`);
+    assert.ok(c.at > 0.999);
+  }
 });

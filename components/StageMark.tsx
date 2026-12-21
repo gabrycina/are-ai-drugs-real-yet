@@ -1,7 +1,7 @@
 import { STAGE_RANK, type Stage } from "@/lib/constants";
 import { bucketOf, type StageBucket } from "@/lib/derive";
 
-export const BUCKET_BG: Record<StageBucket, string> = {
+const BUCKET_BG: Record<StageBucket, string> = {
   Preclinical: "bg-stage-0",
   "Early Trials (Ph 1–2)": "bg-stage-1",
   "Final Trial (Ph 3)": "bg-stage-2",
