@@ -79,7 +79,7 @@
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
 /* The opening film: a picture pinned to the screen, with titles standing inside the scene. */
-.film { grid-column: 1 / -1; background: #0b2a37; color: var(--color-paper); }
+.film { grid-column: 1 / -1; background: #020c13; color: var(--color-paper); }
 [data-direct] .film { display: none; }
 .film-stage { position: relative; min-height: 100svh; display: grid; overflow: hidden; }
 .film-stage > * { grid-area: 1 / 1; }
