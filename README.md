@@ -31,6 +31,8 @@ Schemas are in `lib/schema.ts`. Stage rules are in `lib/derive.ts`. Never edit `
 
 Every company has its own page at `/company/<id>`. Short links like `/?company=insilico` redirect there. Table filters live in the address, so any view can be shared.
 
+Logos are in `public/logos/<id>.webp`, 96px square. Each comes from the company's own website, or from its last archived copy when the company was absorbed or the site is gone. A new company needs one before the checks pass.
+
 Fonts are subsets of Instrument Sans, Source Sans 3 and IBM Plex Mono (SIL Open Font License). `public/fonts` serves the site and `assets` serves the share cards.
 
 ## Review new matches
@@ -61,4 +63,4 @@ The site is live and indexed. `NEEDS_REVIEW.md` lists what still needs a person 
 
 ## License
 
-Code: MIT. Data: CC BY 4.0. Source data: ClinicalTrials.gov and openFDA, which do not endorse this project.
+Code: MIT. Data: CC BY 4.0. Company logos belong to their owners and only identify them. Source data: ClinicalTrials.gov and openFDA, which do not endorse this project.
