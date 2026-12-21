@@ -9,7 +9,7 @@ export const DESIGNER: Record<Asset["ai_attribution"], string> = {
   "De Novo / Generative AI": "AI",
   "AI-Assisted / Physics+ML": "people, computer-aided",
   "AI Target-ID / Repurposed": "people, AI chose target",
-  "In-Licensed / Acquired": "another company",
+  "In-Licensed / Acquired": "another organisation",
 };
 
 /** One table row: everything the list needs and nothing else. Trial records stay on the company page. */
@@ -21,7 +21,7 @@ export type Row = {
   status: string;
   listed: boolean;
   stage: Stage;
-  lead: { name: string; indication: string; partner: string | null; designer: string; checked: boolean } | null;
+  lead: { id: string; name: string; indication: string; partner: string | null; designer: string; checked: boolean } | null;
   assets: number;
   trials: number;
   funding: number | null;
@@ -48,7 +48,7 @@ export function toRow(c: Company, assets: Asset[]): Row {
     status: statusLabel(c),
     listed: c.status === "Public",
     stage: c.highest_stage,
-    lead: lead ? { name: lead.name, indication: lead.indication, partner: lead.partner, designer: DESIGNER[lead.ai_attribution], checked: lead.attribution_basis === "Curated" } : null,
+    lead: lead ? { id: lead.asset_id, name: lead.name, indication: lead.indication, partner: lead.partner, designer: DESIGNER[lead.ai_attribution], checked: lead.attribution_basis === "Curated" } : null,
     assets: own.length,
     trials: own.reduce((n, a) => n + a.nct_ids.length, 0),
     funding: c.total_funding_usd,

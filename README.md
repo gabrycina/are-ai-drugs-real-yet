@@ -1,6 +1,6 @@
 # Are AI Drugs Real Yet?
 
-Tracks the clinical progress of AI-first drug discovery companies. Data lives in this repository as JSON, is checked daily against ClinicalTrials.gov and openFDA, and every change is a commit.
+Tracks the clinical progress of AI-first drug discovery companies. Data lives in this repository as JSON, is checked twice a day against ClinicalTrials.gov and openFDA, and every change is a commit.
 
 ## Run it
 
@@ -63,6 +63,12 @@ The route needs two production settings in Vercel:
 
 - `CRON_SECRET`: any long random string. Vercel sends it with each timed call, and the route refuses calls without it.
 - `GITHUB_SYNC_TOKEN`: a fine-grained GitHub token for this repository only, with Actions set to read and write. **The current one expires on 21 December 2027.** After that the timed calls fail with a 502 in Vercel's logs until it is replaced.
+
+### Being found
+
+- Every company, drug and list has its own page, title, description and share card. `lib/pages.ts` lists them all: the sitemap and the search notices both come from it.
+- After a sync that changes something, `npm run notify-search` tells Bing and the engines that share its feed. Google reads the sitemap.
+- After a redesign, raise `REVISED` in `lib/pages.ts` and run `NEXT_PUBLIC_SITE_URL=https://... npm run notify-search -- --all`.
 
 ## Launch
 

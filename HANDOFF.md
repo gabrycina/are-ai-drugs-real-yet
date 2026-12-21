@@ -8,11 +8,11 @@ Biotech investors and founders will cite this in memos. One wrong number, once f
 
 ## Where things stand (21 December 2026)
 
-- 62 companies, 81 drugs, 147 trials. Trial facts come from ClinicalTrials.gov and refresh daily.
+- 62 companies, 77 drugs, 148 trials. Trial facts come from ClinicalTrials.gov and refresh twice a day.
 - 47 companies have no source checked for founding year, headquarters or status.
 - 43 companies have no sourced funding figure.
-- 79 of 81 AI attribution tags are company-level defaults, marked provisional. Rentosertib and lirafugratinib were checked.
-- 14 possible trial matches wait in `data/pending-discoveries.json`.
+- 69 of 77 AI attribution tags are company-level defaults, marked provisional. The rest have a source.
+- 13 possible trial matches wait in `data/pending-discoveries.json`.
 
 `NEEDS_REVIEW.md` has the full lists.
 
@@ -20,7 +20,7 @@ Biotech investors and founders will cite this in memos. One wrong number, once f
 
 1. **Lirafugratinib's attribution (Relay).** The headline, "One approved drug. None from generative AI.", rests on this one provisional tag. Find how the molecule was designed, then set `ai_attribution`, set `attribution_basis` to `Curated`, and add the source to `source_urls`.
 2. **The other drugs at Phase 2/3 or later.** Section 4b of `NEEDS_REVIEW.md`. Same treatment.
-3. **The 14 pending matches.** Use `npm run curate`. NCT07359820 is a newer lirafugratinib trial and should probably be attached.
+3. **The 13 pending matches.** Use `npm run curate`.
 4. **Company facts.** Put the page you used in `status_source_url`.
 5. **Funding.** Prefer filings and company announcements to aggregators. Seven current figures come from CB Insights and deserve a better source.
 

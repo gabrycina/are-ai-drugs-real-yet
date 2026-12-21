@@ -120,13 +120,13 @@ export function Tracker({ rows, drugs, year, share }: { rows: Row[]; drugs: Drug
                 </th>
                 <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} />{r.lead && <p className="mt-1 text-sm text-muted lg:hidden">Designed by {r.lead.designer}{!r.lead.checked && " (unchecked)"}</p>}</td>
                 <td className="hidden max-w-xs py-3 pr-6 md:table-cell">
-                  {r.lead ? <>{r.lead.name}<span className="block text-sm text-muted">{r.lead.indication}{r.lead.partner && `, with ${r.lead.partner}`}</span></> : <span className="text-muted">No registered trials</span>}
+                  {r.lead ? <><Link prefetch={false} className="link relative z-10" href={`/drug/${r.lead.id}`}>{r.lead.name}</Link><span className="block text-sm text-muted">{r.lead.indication}{r.lead.partner && `, with ${r.lead.partner}`}</span></> : <span className="text-muted">No registered trials</span>}
                 </td>
                 <td className="hidden whitespace-nowrap py-3 pr-6 lg:table-cell">{r.lead && <><span className="block first-letter:uppercase">{r.lead.designer}</span><span className="block text-sm text-muted">{r.lead.checked ? "Checked" : "Unchecked"}</span></>}</td>
                 <td className="num hidden py-3 pr-6 text-right sm:table-cell">{r.assets}</td>
                 <td className="num hidden py-3 pr-6 text-right lg:table-cell">{r.founded}</td>
                 <td className="hidden py-3 pr-6 text-right sm:table-cell">
-                  {r.funding && r.fundingUrl ? <a className="num link relative z-10" href={r.fundingUrl}>{usd(r.funding)}</a> : <span className="text-sm text-muted">Unverified</span>}
+                  {r.funding && r.fundingUrl ? <a className="num link relative z-10" href={r.fundingUrl}>{usd(r.funding)}</a> : <span className="text-sm text-muted">No source</span>}
                 </td>
                 <td className="pt-0.5 text-right"><a className="link tap relative z-10 text-sm" aria-label={`Dispute or submit a receipt for ${r.name}`} href={disputeUrl(r.name)}>Dispute</a></td>
               </tr>
@@ -152,9 +152,10 @@ function CompanyLink({ row, view }: { row: Row; view: View }) {
   );
 }
 
+/** The row dims while it opens (globals.css). Visible words here would wrap the name and move the table. */
 function Pending() {
   const { pending } = useLinkStatus();
-  return pending ? <span role="status" className="ml-2 font-normal text-muted">Opening…</span> : null;
+  return pending ? <span role="status" className="sr-only">Opening</span> : null;
 }
 
 function Figure({ value, label }: { value: string; label: string }) {

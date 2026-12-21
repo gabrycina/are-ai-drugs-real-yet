@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { after, before, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
-import { companies, drugs } from "../lib/data";
+import { assets, companies, drugs } from "../lib/data";
+import { pages } from "../lib/pages";
 import { pace } from "../lib/film";
 import { SHELVES } from "../lib/view";
 
@@ -132,11 +133,11 @@ describe("site", { concurrency: 3 }, () => {
       const sent = async (within: string) => new URL((await post(within).getAttribute("href"))!).searchParams;
       assert.ok((await sent(".depths")).get("text")!.includes(`${drugs.length} drugs`));
       await p.goto(`${BASE}/company/relay`);
-      const company = await sent("dialog");
+      const company = await sent("main");
       assert.match(company.get("text")!, /^Relay Therapeutics\n[^]*Approved[^]*Designed by people/);
       assert.match(company.get("url")!, /\/company\/relay$/);
       await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-      await p.locator("dialog").getByRole("button", { name: "Copy link" }).click();
+      await p.getByRole("button", { name: "Copy link" }).click();
       await p.getByRole("button", { name: "Copied" }).waitFor();
       assert.equal(await p.evaluate(() => navigator.clipboard.readText()), company.get("url"));
     }));
@@ -173,25 +174,63 @@ describe("site", { concurrency: 3 }, () => {
       assert.equal(url(p).search, "");
     }));
 
-  test("an old share link opens the company, and closing it leaves the table", () =>
-    visit("/?company=insilico", async (p) => {
-      await opened(p);
-      assert.match(await p.title(), /^Insilico Medicine/);
-      await p.getByRole("link", { name: "Close" }).click();
-      await closed(p);
-      assert.equal(url(p).pathname + url(p).search, "/");
-      await p.locator("select").first().selectOption({ index: 1 });
-      await p.getByRole("link", { name: "Are AI Drugs Real Yet?" }).click();
-      await p.waitForFunction((n) => document.querySelectorAll("tbody tr").length === n && !location.search, total);
-    }));
-
-  test("a company opened from the feed closes back to the feed", () =>
-    visit("/changelog", async (p) => {
+  test("a company opened directly, from an old share link or from the feed is a page of its own", async () => {
+    const page = async (p: Page, name: string | RegExp) => {
+      await p.getByRole("heading", { level: 1, name }).waitFor();
+      assert.equal(await p.locator("dialog").count(), 0);
+      assert.equal(await p.locator(".scene").count(), 0, "it should not repeat the whole table");
+    };
+    await visit("/?company=insilico", async (p) => {
+      assert.equal(url(p).pathname, "/company/insilico");
+      await page(p, "Insilico Medicine");
+      await p.getByRole("link", { name: "Rentosertib (INS018_055)" }).first().click();
+      await page(p, "Rentosertib (INS018_055)");
+      await p.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Insilico Medicine" }).click();
+      await page(p, "Insilico Medicine");
+    });
+    await visit("/changelog", async (p) => {
       await p.locator("main li a").first().click();
-      await opened(p);
-      await p.getByRole("link", { name: "Close" }).click();
+      await page(p, /./);
+      await p.goBack();
       await p.waitForURL("**/changelog");
+    });
+    await visit("/", async (p) => {
+      await p.locator("tbody th a").first().click();
+      await opened(p);
+      await p.reload({ waitUntil: "networkidle" });
+      await page(p, /./);
+    });
+  });
+
+  test("search engines get one titled, described and linked page per company, drug and list", async () => {
+    const seen = { title: new Map<string, string>(), description: new Map<string, string>() };
+    const linked = new Set<string>(["/"]);
+    const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+    assert.equal(sitemap.match(/<loc>/g)?.length, pages.length);
+    assert.match(await (await fetch(`${BASE}/robots.txt`)).text(), /Allow: \/[^]*Sitemap: http/);
+    const queue = [...pages];
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      for (let at = queue.pop(); at; at = queue.pop()) {
+        const { path } = at;
+        const res = await fetch(BASE + path);
+        const html = await res.text();
+        assert.equal(res.status, 200, path);
+        const first = (re: RegExp) => re.exec(html)?.[1] ?? "";
+        assert.equal(html.match(/<h1[ >]/g)?.length, 1, `${path} needs exactly one main heading`);
+        assert.equal(new URL(first(/rel="canonical" href="([^"]*)"/)).pathname, path);
+        assert.match(first(/property="og:image" content="([^"]*)"/), /\/api\/og/, path);
+        assert.doesNotMatch(html, /name="robots" content="noindex/, path);
+        for (const [key, value] of [["title", first(/<title>(.*?)<\/title>/)], ["description", first(/name="description" content="([^"]*)"/)]] as const) {
+          assert.ok(value.length > 20, `${path} has no ${key}`);
+          assert.equal(seen[key].get(value), undefined, `${path} repeats the ${key} of ${seen[key].get(value)}`);
+          seen[key].set(value, path);
+        }
+        for (const [, json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) assert.equal(JSON.parse(json)["@context"], "https://schema.org");
+        for (const [, to] of html.matchAll(/href="(\/[^"#?]*)/g)) linked.add(to);
+      }
     }));
+    assert.deepEqual(pages.map((p) => p.path).filter((p) => !linked.has(p)), [], "pages no other page links to");
+  });
 
   test("unknown companies, filters and pages are handled", () =>
     visit("/?company=nope&stage=junk&sort=x", async (p) => {
@@ -231,17 +270,21 @@ describe("site", { concurrency: 3 }, () => {
     await visit("/", async (p) => assert.equal(await rowsIn(p), total), { javaScriptEnabled: false });
     await visit("/company/relay", async (p) => {
       assert.ok(await p.getByRole("heading", { name: "Relay Therapeutics" }).isVisible());
-      await p.getByRole("link", { name: "Close" }).click();
+      await p.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Companies" }).click();
       await p.waitForURL(`${BASE}/`);
     }, { javaScriptEnabled: false });
+    await visit(`/drug/${assets[0].asset_id}`, async (p) => assert.ok(await p.getByRole("heading", { level: 1, name: assets[0].name }).isVisible()), { javaScriptEnabled: false });
   });
 
   for (const width of [320, 390, 768, 1440]) {
     test(`${width}px: nothing overflows, jumps or is too small to tap`, async () => {
-      await Promise.all(["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"].map(async (path) => {
+      await Promise.all(["/", "/?baseline=1", "/#nimbus", "/company/nimbus", "/drug/nimbus-zasocitinib-tak-279", "/drugs", "/answers", "/changelog", "/methodology"].map(async (path) => {
         const context = { viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 1000 };
         await visit(path, async (p) => {
-          if (path.startsWith("/company")) await opened(p);
+          if (path === "/#nimbus") { // the same company, over the table
+            await p.locator("tbody th a", { hasText: "Nimbus" }).click();
+            await opened(p);
+          }
           const r = await p.evaluate(async (width) => {
             await Promise.all(document.querySelector("dialog")?.getAnimations().map((a) => a.finished) ?? []); // measured at rest, not mid-slide
             const shift = await new Promise<number>((done) => {

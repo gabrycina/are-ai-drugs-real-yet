@@ -2,7 +2,7 @@
 export const SITE = {
   name: "Are AI Drugs Real Yet?",
   description:
-    "The clinical progress of AI-first drug discovery companies, checked daily against ClinicalTrials.gov and openFDA. Every row links to its source.",
+    "The clinical progress of AI-first drug discovery companies, checked twice a day against ClinicalTrials.gov and openFDA.",
   url:
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL

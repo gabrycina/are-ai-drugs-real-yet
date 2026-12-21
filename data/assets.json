@@ -4,10 +4,10 @@
     "company_id": "abcellera",
     "name": "ABCL575",
     "aliases": [],
-    "indication": "Healthy Volunteers",
-    "therapeutic_area": "Other",
+    "indication": "Atopic Dermatitis",
+    "therapeutic_area": "Immunology & Inflammation",
     "modality": "Antibody/Protein",
-    "stage": "Phase 1",
+    "stage": "Discontinued",
     "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
@@ -41,11 +41,16 @@
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT07108894"
+      "https://clinicaltrials.gov/study/NCT07108894",
+      "https://www.abcellera.com/pipeline/abcl575"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
-    "stage_override": null,
+    "stage_override": {
+      "stage": "Discontinued",
+      "reason": "AbCellera says it does not intend to pursue further clinical development",
+      "source_url": "https://www.abcellera.com/pipeline/abcl575"
+    },
     "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
   },
   {
@@ -53,7 +58,7 @@
     "company_id": "abcellera",
     "name": "ABCL635",
     "aliases": [],
-    "indication": "Vasomotor Symptoms Associated With Menopause",
+    "indication": "Vasomotor Symptoms of Menopause",
     "therapeutic_area": "Other",
     "modality": "Antibody/Protein",
     "stage": "Phase 1/2",
@@ -104,8 +109,8 @@
     "company_id": "absci",
     "name": "ABS201",
     "aliases": [],
-    "indication": "Androgenetic Alopecia (AGA)",
-    "therapeutic_area": "Rare & Genetic",
+    "indication": "Androgenetic Alopecia",
+    "therapeutic_area": "Dermatology",
     "modality": "Antibody/Protein",
     "stage": "Phase 1/2",
     "ai_attribution": "De Novo / Generative AI",
@@ -155,7 +160,7 @@
     "company_id": "accutar",
     "name": "AC176",
     "aliases": [],
-    "indication": "Metastatic Castration Resistant Prostate Cancer",
+    "indication": "Metastatic Castration-Resistant Prostate Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -227,7 +232,7 @@
     "company_id": "accutar",
     "name": "AC676",
     "aliases": [],
-    "indication": "Relapsed/Refractory B-cell Malignancies",
+    "indication": "Relapsed or Refractory B-Cell Cancers",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -276,7 +281,7 @@
     "company_id": "accutar",
     "name": "AC682",
     "aliases": [],
-    "indication": "Breast Cancer",
+    "indication": "ER+ Breast Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -348,7 +353,7 @@
     "company_id": "accutar",
     "name": "AC699",
     "aliases": [],
-    "indication": "Breast Cancer",
+    "indication": "ER+/HER2- Breast Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -399,7 +404,7 @@
     "aliases": [
       "Bavisant"
     ],
-    "indication": "Parkinson Disease",
+    "indication": "Parkinson's Disease",
     "therapeutic_area": "Neurology & Psychiatry",
     "modality": "Small molecule",
     "stage": "Phase 2",
@@ -448,13 +453,11 @@
     "asset_id": "benevolentai-ben2293",
     "company_id": "benevolentai",
     "name": "BEN2293",
-    "aliases": [
-      "0.25 or 1.0"
-    ],
+    "aliases": [],
     "indication": "Atopic Dermatitis",
     "therapeutic_area": "Immunology & Inflammation",
     "modality": "Small molecule",
-    "stage": "Phase 1/2",
+    "stage": "Discontinued",
     "ai_attribution": "AI Target-ID / Repurposed",
     "attribution_basis": "Provisional",
     "nct_ids": [
@@ -489,11 +492,16 @@
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT04737304"
+      "https://clinicaltrials.gov/study/NCT04737304",
+      "https://www.biospace.com/benevolentai-cuts-workforce-pipeline-in-strategic-realignment"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
-    "stage_override": null,
+    "stage_override": {
+      "stage": "Discontinued",
+      "reason": "BenevolentAI ended development in May 2023 after the drug did no better than placebo on eczema and itch",
+      "source_url": "https://www.biospace.com/benevolentai-cuts-workforce-pipeline-in-strategic-realignment"
+    },
     "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
   },
   {
@@ -501,8 +509,8 @@
     "company_id": "benevolentai",
     "name": "BEN8744",
     "aliases": [],
-    "indication": "Healthy Volunteer Study",
-    "therapeutic_area": "Other",
+    "indication": "Ulcerative Colitis",
+    "therapeutic_area": "Immunology & Inflammation",
     "modality": "Small molecule",
     "stage": "Phase 1",
     "ai_attribution": "AI Target-ID / Repurposed",
@@ -694,7 +702,7 @@
     "company_id": "bioage",
     "name": "BGE-102",
     "aliases": [],
-    "indication": "Diabetic Macular Edema (DME)",
+    "indication": "Obesity with Cardiovascular Risk, Diabetic Macular Edema",
     "therapeutic_area": "Metabolic & Endocrine",
     "modality": "Small molecule",
     "stage": "Phase 2",
@@ -838,8 +846,8 @@
     "company_id": "bioage",
     "name": "BGE-175",
     "aliases": [],
-    "indication": "Covid19",
-    "therapeutic_area": "Fibrosis & Respiratory",
+    "indication": "COVID-19",
+    "therapeutic_area": "Infectious Disease",
     "modality": "Small molecule",
     "stage": "Phase 2",
     "ai_attribution": "AI Target-ID / Repurposed",
@@ -887,7 +895,7 @@
     "company_id": "biolojic",
     "name": "AU-007",
     "aliases": [],
-    "indication": "Advanced Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Antibody/Protein",
     "stage": "Phase 1/2",
@@ -940,7 +948,7 @@
     "company_id": "biolojic",
     "name": "BD200",
     "aliases": [],
-    "indication": "Solid Tumor (Phase I)",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Antibody/Protein",
     "stage": "Preclinical",
@@ -985,154 +993,6 @@
     "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
   },
   {
-    "asset_id": "bpgbio-api-31510",
-    "company_id": "bpgbio",
-    "name": "API 31510",
-    "aliases": [],
-    "indication": "Superficial Basal Cell Carcinoma",
-    "therapeutic_area": "Oncology",
-    "modality": "Small molecule",
-    "stage": "Phase 1/2",
-    "ai_attribution": "AI Target-ID / Repurposed",
-    "attribution_basis": "Provisional",
-    "nct_ids": [
-      "NCT00604890",
-      "NCT00605709",
-      "NCT00652080"
-    ],
-    "trials": [
-      {
-        "nct_id": "NCT00604890",
-        "title": "Dose-Ranging Clinical Trial of Topical Creams Containing API 31510 for the Treatment of Superficial Basal Cell Carcinoma",
-        "phases": [
-          "PHASE1",
-          "PHASE2"
-        ],
-        "stage": "Phase 1/2",
-        "overall_status": "COMPLETED",
-        "enrollment": 186,
-        "enrollment_type": "ACTUAL",
-        "lead_sponsor": "BPGbio",
-        "collaborators": [],
-        "conditions": [
-          "Superficial Basal Cell Carcinoma"
-        ],
-        "start_date": "2008-03",
-        "primary_completion_date": "2010-01",
-        "primary_completion_type": "ACTUAL",
-        "first_posted": "2008-01-30",
-        "last_update_posted": "2025-02-28"
-      },
-      {
-        "nct_id": "NCT00605709",
-        "title": "Dose-Ranging Safety and Efficacy Study of Topical Creams Containing API 31510 for the Treatment of in Situ Cutaneous Squamous Cell Carcinoma",
-        "phases": [
-          "PHASE2"
-        ],
-        "stage": "Phase 2",
-        "overall_status": "WITHDRAWN",
-        "enrollment": 0,
-        "enrollment_type": "ACTUAL",
-        "lead_sponsor": "BPGbio",
-        "collaborators": [],
-        "conditions": [
-          "Squamous Cell Carcinoma"
-        ],
-        "start_date": "2008-03",
-        "primary_completion_date": "2008-07",
-        "primary_completion_type": "ESTIMATED",
-        "first_posted": "2008-01-31",
-        "last_update_posted": "2012-07-25"
-      },
-      {
-        "nct_id": "NCT00652080",
-        "title": "An Open-Label Safety Study of API 31510 in a Topical Cream for in Situ Cutaneous Squamous Cell Carcinoma (SCCIS)",
-        "phases": [
-          "PHASE1",
-          "PHASE2"
-        ],
-        "stage": "Phase 1/2",
-        "overall_status": "COMPLETED",
-        "enrollment": 35,
-        "enrollment_type": "ACTUAL",
-        "lead_sponsor": "BPGbio",
-        "collaborators": [],
-        "conditions": [
-          "Squamous Cell Carcinoma"
-        ],
-        "start_date": "2008-06",
-        "primary_completion_date": "2010-01",
-        "primary_completion_type": "ACTUAL",
-        "first_posted": "2008-04-03",
-        "last_update_posted": "2019-03-05"
-      }
-    ],
-    "trial_status": "COMPLETED",
-    "primary_completion_date": "2010-01",
-    "partner": null,
-    "verification_level": "API-Verified",
-    "source_urls": [
-      "https://clinicaltrials.gov/study/NCT00604890",
-      "https://clinicaltrials.gov/study/NCT00605709",
-      "https://clinicaltrials.gov/study/NCT00652080"
-    ],
-    "last_verified_at": "2026-12-21T19:30:40.606Z",
-    "approval": null,
-    "stage_override": null,
-    "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
-  },
-  {
-    "asset_id": "bpgbio-bp31510",
-    "company_id": "bpgbio",
-    "name": "BP31510",
-    "aliases": [],
-    "indication": "Metastatic Cancer",
-    "therapeutic_area": "Oncology",
-    "modality": "Small molecule",
-    "stage": "Phase 1",
-    "ai_attribution": "AI Target-ID / Repurposed",
-    "attribution_basis": "Provisional",
-    "nct_ids": [
-      "NCT01957735"
-    ],
-    "trials": [
-      {
-        "nct_id": "NCT01957735",
-        "title": "BP31510 (Ubidecarenone,USP) Nanosuspension for Intravenous Injection to Patients With Solid Tumors",
-        "phases": [
-          "PHASE1"
-        ],
-        "stage": "Phase 1",
-        "overall_status": "COMPLETED",
-        "enrollment": 97,
-        "enrollment_type": "ACTUAL",
-        "lead_sponsor": "BPGbio",
-        "collaborators": [],
-        "conditions": [
-          "Metastatic Cancer",
-          "Cancer",
-          "Solid Tumor"
-        ],
-        "start_date": "2013-10",
-        "primary_completion_date": "2017-02-01",
-        "primary_completion_type": "ACTUAL",
-        "first_posted": "2013-10-08",
-        "last_update_posted": "2025-02-19"
-      }
-    ],
-    "trial_status": "COMPLETED",
-    "primary_completion_date": "2017-02-01",
-    "partner": null,
-    "verification_level": "API-Verified",
-    "source_urls": [
-      "https://clinicaltrials.gov/study/NCT01957735"
-    ],
-    "last_verified_at": "2026-12-21T19:30:40.606Z",
-    "approval": null,
-    "stage_override": null,
-    "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
-  },
-  {
     "asset_id": "bpgbio-bpm31510",
     "company_id": "bpgbio",
     "name": "BPM31510",
@@ -1140,8 +1000,9 @@
       "Coenzyme Q10",
       "CoQ10",
       "ubidecarenone",
-      "Ubidecarenone",
-      "USP"
+      "BP31510",
+      "C31510",
+      "API 31510"
     ],
     "indication": "Glioblastoma",
     "therapeutic_area": "Oncology",
@@ -1153,7 +1014,12 @@
       "NCT02486055",
       "NCT02650804",
       "NCT03002935",
-      "NCT04752813"
+      "NCT04752813",
+      "NCT01957735",
+      "NCT01251562",
+      "NCT00604890",
+      "NCT00605709",
+      "NCT00652080"
     ],
     "trials": [
       {
@@ -1240,38 +1106,30 @@
         "primary_completion_type": "ESTIMATED",
         "first_posted": "2021-02-12",
         "last_update_posted": "2026-01-26"
-      }
-    ],
-    "trial_status": "ACTIVE_NOT_RECRUITING",
-    "primary_completion_date": "2026-08-25",
-    "partner": null,
-    "verification_level": "API-Verified",
-    "source_urls": [
-      "https://clinicaltrials.gov/study/NCT02486055",
-      "https://clinicaltrials.gov/study/NCT02650804",
-      "https://clinicaltrials.gov/study/NCT03002935",
-      "https://clinicaltrials.gov/study/NCT04752813"
-    ],
-    "last_verified_at": "2026-12-21T19:30:40.606Z",
-    "approval": null,
-    "stage_override": null,
-    "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
-  },
-  {
-    "asset_id": "bpgbio-c31510",
-    "company_id": "bpgbio",
-    "name": "C31510",
-    "aliases": [],
-    "indication": "Solid Tumors",
-    "therapeutic_area": "Oncology",
-    "modality": "Small molecule",
-    "stage": "Phase 1",
-    "ai_attribution": "AI Target-ID / Repurposed",
-    "attribution_basis": "Provisional",
-    "nct_ids": [
-      "NCT01251562"
-    ],
-    "trials": [
+      },
+      {
+        "nct_id": "NCT01957735",
+        "title": "BP31510 (Ubidecarenone,USP) Nanosuspension for Intravenous Injection to Patients With Solid Tumors",
+        "phases": [
+          "PHASE1"
+        ],
+        "stage": "Phase 1",
+        "overall_status": "COMPLETED",
+        "enrollment": 97,
+        "enrollment_type": "ACTUAL",
+        "lead_sponsor": "BPGbio",
+        "collaborators": [],
+        "conditions": [
+          "Metastatic Cancer",
+          "Cancer",
+          "Solid Tumor"
+        ],
+        "start_date": "2013-10",
+        "primary_completion_date": "2017-02-01",
+        "primary_completion_type": "ACTUAL",
+        "first_posted": "2013-10-08",
+        "last_update_posted": "2025-02-19"
+      },
       {
         "nct_id": "NCT01251562",
         "title": "Safety Study of Sterile Compound C31510 for Injection to Subjects With Solid Tumors",
@@ -1292,14 +1150,87 @@
         "primary_completion_type": "ACTUAL",
         "first_posted": "2010-12-02",
         "last_update_posted": "2025-02-19"
+      },
+      {
+        "nct_id": "NCT00604890",
+        "title": "Dose-Ranging Clinical Trial of Topical Creams Containing API 31510 for the Treatment of Superficial Basal Cell Carcinoma",
+        "phases": [
+          "PHASE1",
+          "PHASE2"
+        ],
+        "stage": "Phase 1/2",
+        "overall_status": "COMPLETED",
+        "enrollment": 186,
+        "enrollment_type": "ACTUAL",
+        "lead_sponsor": "BPGbio",
+        "collaborators": [],
+        "conditions": [
+          "Superficial Basal Cell Carcinoma"
+        ],
+        "start_date": "2008-03",
+        "primary_completion_date": "2010-01",
+        "primary_completion_type": "ACTUAL",
+        "first_posted": "2008-01-30",
+        "last_update_posted": "2025-02-28"
+      },
+      {
+        "nct_id": "NCT00605709",
+        "title": "Dose-Ranging Safety and Efficacy Study of Topical Creams Containing API 31510 for the Treatment of in Situ Cutaneous Squamous Cell Carcinoma",
+        "phases": [
+          "PHASE2"
+        ],
+        "stage": "Phase 2",
+        "overall_status": "WITHDRAWN",
+        "enrollment": 0,
+        "enrollment_type": "ACTUAL",
+        "lead_sponsor": "BPGbio",
+        "collaborators": [],
+        "conditions": [
+          "Squamous Cell Carcinoma"
+        ],
+        "start_date": "2008-03",
+        "primary_completion_date": "2008-07",
+        "primary_completion_type": "ESTIMATED",
+        "first_posted": "2008-01-31",
+        "last_update_posted": "2012-07-25"
+      },
+      {
+        "nct_id": "NCT00652080",
+        "title": "An Open-Label Safety Study of API 31510 in a Topical Cream for in Situ Cutaneous Squamous Cell Carcinoma (SCCIS)",
+        "phases": [
+          "PHASE1",
+          "PHASE2"
+        ],
+        "stage": "Phase 1/2",
+        "overall_status": "COMPLETED",
+        "enrollment": 35,
+        "enrollment_type": "ACTUAL",
+        "lead_sponsor": "BPGbio",
+        "collaborators": [],
+        "conditions": [
+          "Squamous Cell Carcinoma"
+        ],
+        "start_date": "2008-06",
+        "primary_completion_date": "2010-01",
+        "primary_completion_type": "ACTUAL",
+        "first_posted": "2008-04-03",
+        "last_update_posted": "2019-03-05"
       }
     ],
-    "trial_status": "COMPLETED",
-    "primary_completion_date": "2012-08",
+    "trial_status": "ACTIVE_NOT_RECRUITING",
+    "primary_completion_date": "2026-08-25",
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT01251562"
+      "https://clinicaltrials.gov/study/NCT02486055",
+      "https://clinicaltrials.gov/study/NCT02650804",
+      "https://clinicaltrials.gov/study/NCT03002935",
+      "https://clinicaltrials.gov/study/NCT04752813",
+      "https://clinicaltrials.gov/study/NCT01957735",
+      "https://clinicaltrials.gov/study/NCT01251562",
+      "https://clinicaltrials.gov/study/NCT00604890",
+      "https://clinicaltrials.gov/study/NCT00605709",
+      "https://clinicaltrials.gov/study/NCT00652080"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -1363,7 +1294,7 @@
     "company_id": "cellarity",
     "name": "CLY-124",
     "aliases": [],
-    "indication": "Sickle cell disease",
+    "indication": "Sickle Cell Disease",
     "therapeutic_area": "Rare & Genetic",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -1392,7 +1323,7 @@
     "company_id": "charm",
     "name": "CHM-029",
     "aliases": [],
-    "indication": "AML (Acute Myeloid Leukemia)",
+    "indication": "Acute Myeloid Leukemia",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -1441,7 +1372,7 @@
     "company_id": "enveda",
     "name": "ENV-294",
     "aliases": [],
-    "indication": "Atopic Dermatitis (AD)",
+    "indication": "Atopic Dermatitis",
     "therapeutic_area": "Immunology & Inflammation",
     "modality": "Small molecule",
     "stage": "Phase 2",
@@ -1559,9 +1490,9 @@
     "company_id": "evaxion",
     "name": "EVX-01",
     "aliases": [],
-    "indication": "Melanoma Stage IV",
+    "indication": "Metastatic Melanoma",
     "therapeutic_area": "Oncology",
-    "modality": "Multi",
+    "modality": "Peptide",
     "stage": "Phase 2",
     "ai_attribution": "AI Target-ID / Repurposed",
     "attribution_basis": "Provisional",
@@ -1611,7 +1542,7 @@
     "company_id": "evaxion",
     "name": "EVX-02A",
     "aliases": [],
-    "indication": "Melanoma Stage IV",
+    "indication": "Melanoma",
     "therapeutic_area": "Oncology",
     "modality": "Multi",
     "stage": "Phase 1/2",
@@ -1664,7 +1595,7 @@
     "company_id": "exscientia",
     "name": "EXS21546",
     "aliases": [],
-    "indication": "Advanced Solid Tumours",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Discontinued",
@@ -1746,9 +1677,9 @@
     "company_id": "formation-bio",
     "name": "ASN008",
     "aliases": [],
-    "indication": "Dermatitis, Atopic",
+    "indication": "Atopic Dermatitis",
     "therapeutic_area": "Immunology & Inflammation",
-    "modality": "Multi",
+    "modality": "Small molecule",
     "stage": "Phase 2",
     "ai_attribution": "In-Licensed / Acquired",
     "attribution_basis": "Provisional",
@@ -1796,12 +1727,14 @@
     "company_id": "formation-bio",
     "name": "BLKR201",
     "aliases": [],
-    "indication": "Healthy",
+    "indication": "No disease chosen yet (healthy volunteer study)",
     "therapeutic_area": "Other",
-    "modality": "Multi",
+    "modality": "Small molecule",
     "stage": "Phase 1",
     "ai_attribution": "In-Licensed / Acquired",
-    "attribution_basis": "Provisional",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://www.formation.bio/press/formation-bio-doses-first-participant-in-phase-1-trial-of-blkr201-a-cns-penetrant-tyk2-inhibitor",
+    "attribution_note": "Formation Bio licensed the drug from Lynk Pharmaceuticals in December 2025.",
     "nct_ids": [
       "NCT07501039"
     ],
@@ -1830,10 +1763,11 @@
     ],
     "trial_status": "RECRUITING",
     "primary_completion_date": "2027-02",
-    "partner": null,
+    "partner": "Lynk Pharmaceuticals",
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT07501039"
+      "https://clinicaltrials.gov/study/NCT07501039",
+      "https://www.formation.bio/press/formation-bio-doses-first-participant-in-phase-1-trial-of-blkr201-a-cns-penetrant-tyk2-inhibitor"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -1845,7 +1779,7 @@
     "company_id": "generate",
     "name": "GB-0669",
     "aliases": [],
-    "indication": "SARS CoV-2",
+    "indication": "COVID-19",
     "therapeutic_area": "Infectious Disease",
     "modality": "Antibody/Protein",
     "stage": "Phase 1",
@@ -1993,7 +1927,7 @@
     "company_id": "generate",
     "name": "GB-4362",
     "aliases": [],
-    "indication": "Advanced Urothelial Cancer",
+    "indication": "Urothelial Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Antibody/Protein",
     "stage": "Phase 1",
@@ -2043,12 +1977,14 @@
     "company_id": "generate",
     "name": "GB-7624",
     "aliases": [],
-    "indication": "Atopic Dermatitis (AD)",
+    "indication": "Atopic Dermatitis",
     "therapeutic_area": "Immunology & Inflammation",
     "modality": "Antibody/Protein",
     "stage": "Phase 1",
-    "ai_attribution": "De Novo / Generative AI",
-    "attribution_basis": "Provisional",
+    "ai_attribution": "AI-Assisted / Physics+ML",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://endpoints.news/generatebiomedicines-to-start-phase-3-studies-for-tslp-antibody/",
+    "attribution_note": "Endpoints News reports that it improves on an existing starting antibody, so the model did not propose the molecule.",
     "nct_ids": [
       "NCT06920693"
     ],
@@ -2080,7 +2016,8 @@
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT06920693"
+      "https://clinicaltrials.gov/study/NCT06920693",
+      "https://endpoints.news/generatebiomedicines-to-start-phase-3-studies-for-tslp-antibody/"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -2093,7 +2030,7 @@
     "name": "HLX-1502",
     "aliases": [],
     "indication": "Neurofibromatosis Type 1",
-    "therapeutic_area": "Neurology & Psychiatry",
+    "therapeutic_area": "Rare & Genetic",
     "modality": "Small molecule",
     "stage": "Phase 2",
     "ai_attribution": "AI Target-ID / Repurposed",
@@ -2139,8 +2076,9 @@
   {
     "asset_id": "healx-sulindac",
     "company_id": "healx",
-    "name": "Sulindac",
+    "name": "Sulindac (HLX-0201)",
     "aliases": [
+      "Sulindac",
       "HLX-0201"
     ],
     "indication": "Fragile X Syndrome",
@@ -2192,7 +2130,7 @@
     "company_id": "iambic",
     "name": "IAM1363",
     "aliases": [],
-    "indication": "HER2 Mutation-Related Tumors",
+    "indication": "HER2-Altered Cancers",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -2254,7 +2192,7 @@
     "company_id": "iambic",
     "name": "IAM217",
     "aliases": [],
-    "indication": "Advanced and/or Metastatic Solid Cancers",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Preclinical",
@@ -2328,7 +2266,8 @@
     "stage": "Phase 3",
     "ai_attribution": "De Novo / Generative AI",
     "attribution_basis": "Curated",
-    "attribution_source_url": "https://insilico.com/news/xmjsn4l091-insilico-initiates-phase-iii-clinical-tr",
+    "attribution_source_url": "https://pubmed.ncbi.nlm.nih.gov/38459338/",
+    "attribution_note": "The discovery paper says the molecule was generated with an AI-driven method.",
     "nct_ids": [
       "NCT05154240",
       "NCT05938920",
@@ -2430,7 +2369,8 @@
       "https://clinicaltrials.gov/study/NCT05938920",
       "https://clinicaltrials.gov/study/NCT05975983",
       "https://clinicaltrials.gov/study/NCT07687459",
-      "https://insilico.com/news/xmjsn4l091-insilico-initiates-phase-iii-clinical-tr"
+      "https://insilico.com/news/xmjsn4l091-insilico-initiates-phase-iii-clinical-tr",
+      "https://pubmed.ncbi.nlm.nih.gov/38459338/"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -2442,7 +2382,7 @@
     "company_id": "insilico",
     "name": "ISM3412",
     "aliases": [],
-    "indication": "Locally Advanced/Metastatic Solid Tumors",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -2566,7 +2506,7 @@
     "company_id": "insilico",
     "name": "ISM5939",
     "aliases": [],
-    "indication": "Advanced Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Preclinical",
@@ -2669,7 +2609,7 @@
     "company_id": "insilico",
     "name": "ISM8207",
     "aliases": [],
-    "indication": "Advanced Solid Tumors",
+    "indication": "Advanced Solid Tumors and B-Cell Lymphoma",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -2719,7 +2659,7 @@
     "company_id": "insilico",
     "name": "ISM8969",
     "aliases": [],
-    "indication": "Obese Adult Participants at Risk of Cardiovascular Disease",
+    "indication": "Obesity with Cardiovascular Risk",
     "therapeutic_area": "Metabolic & Endocrine",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -2769,8 +2709,8 @@
     "company_id": "insilico",
     "name": "ISM9528",
     "aliases": [],
-    "indication": "Healthy Subjects (HS)",
-    "therapeutic_area": "Other",
+    "indication": "Chronic Pain",
+    "therapeutic_area": "Neurology & Psychiatry",
     "modality": "Small molecule",
     "stage": "Phase 1",
     "ai_attribution": "De Novo / Generative AI",
@@ -2806,7 +2746,8 @@
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT07932041"
+      "https://clinicaltrials.gov/study/NCT07932041",
+      "https://www.drugtargetreview.com/insilico-medicine-nominates-ism9528-non-opioid-chronic-pain-candidate-using-ai/2136066.article"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -2818,7 +2759,7 @@
     "company_id": "lantern",
     "name": "LP-184",
     "aliases": [],
-    "indication": "Advanced Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -2874,7 +2815,7 @@
     "company_id": "lantern",
     "name": "LP-284",
     "aliases": [],
-    "indication": "Relapsed or Refractory Lymphomas",
+    "indication": "Relapsed or Refractory Lymphoma",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -2928,7 +2869,7 @@
       "BNP7787",
       "Dimesna"
     ],
-    "indication": "Adenocarcinoma of Lung",
+    "indication": "Lung Adenocarcinoma in Never-Smokers",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 2",
@@ -3145,7 +3086,7 @@
     "company_id": "nimbus",
     "name": "NDI-101150",
     "aliases": [],
-    "indication": "Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -3198,7 +3139,7 @@
     "company_id": "nimbus",
     "name": "NDI-219216",
     "aliases": [],
-    "indication": "Advanced Solid Tumors Cancer",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -3255,12 +3196,14 @@
       "TAK-279",
       "NDI-034858"
     ],
-    "indication": "Plaque psoriasis",
+    "indication": "Plaque Psoriasis",
     "therapeutic_area": "Immunology & Inflammation",
     "modality": "Small molecule",
     "stage": "Phase 3",
     "ai_attribution": "AI-Assisted / Physics+ML",
-    "attribution_basis": "Provisional",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://www.pharmavoice.com/news/nimbus-takeda-zasocitinib-ai-drug-discovery/831289/",
+    "attribution_note": "PharmaVoice reports a physics-based method (free energy perturbation) with machine learning in support, and that Nimbus did not fully create the drug with AI.",
     "nct_ids": [
       "NCT06108544",
       "NCT06671496",
@@ -3876,7 +3819,8 @@
       "https://clinicaltrials.gov/study/NCT07752108",
       "https://clinicaltrials.gov/study/NCT06258265",
       "https://clinicaltrials.gov/study/NCT06671483",
-      "https://clinicaltrials.gov/study/NCT04999839"
+      "https://clinicaltrials.gov/study/NCT04999839",
+      "https://www.pharmavoice.com/news/nimbus-takeda-zasocitinib-ai-drug-discovery/831289/"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -3884,68 +3828,23 @@
     "notes": "Originated at Nimbus; Takeda acquired the programme in 2022 and sponsors its trials."
   },
   {
-    "asset_id": "odyssey-od-001",
-    "company_id": "odyssey",
-    "name": "OD-001",
-    "aliases": [],
-    "indication": "Health Volunteers",
-    "therapeutic_area": "Other",
-    "modality": "Multi",
-    "stage": "Phase 1",
-    "ai_attribution": "AI-Assisted / Physics+ML",
-    "attribution_basis": "Provisional",
-    "nct_ids": [
-      "NCT07900607"
-    ],
-    "trials": [
-      {
-        "nct_id": "NCT07900607",
-        "title": "The Mass Balance Recovery, Metabolite Profile and Metabolite Identification of [14C]OD-001 in Healthy Male Participants",
-        "phases": [
-          "PHASE1"
-        ],
-        "stage": "Phase 1",
-        "overall_status": "RECRUITING",
-        "enrollment": 8,
-        "enrollment_type": "ESTIMATED",
-        "lead_sponsor": "Odyssey Therapeutics, Inc.",
-        "collaborators": [],
-        "conditions": [
-          "Health Volunteers"
-        ],
-        "start_date": "2026-10-31",
-        "primary_completion_date": "2026-12",
-        "primary_completion_type": "ESTIMATED",
-        "first_posted": "2026-10-28",
-        "last_update_posted": "2026-11-05"
-      }
-    ],
-    "trial_status": "RECRUITING",
-    "primary_completion_date": "2026-12",
-    "partner": null,
-    "verification_level": "API-Verified",
-    "source_urls": [
-      "https://clinicaltrials.gov/study/NCT07900607"
-    ],
-    "last_verified_at": "2026-12-21T19:30:40.606Z",
-    "approval": null,
-    "stage_override": null,
-    "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
-  },
-  {
     "asset_id": "odyssey-od-07656",
     "company_id": "odyssey",
-    "name": "OD-07656",
-    "aliases": [],
-    "indication": "Ulcerative Colitis (UC)",
+    "name": "OD-001 (OD-07656)",
+    "aliases": [
+      "OD-07656",
+      "OD-001"
+    ],
+    "indication": "Ulcerative Colitis",
     "therapeutic_area": "Immunology & Inflammation",
-    "modality": "Multi",
+    "modality": "Small molecule",
     "stage": "Phase 2",
     "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
       "NCT06206811",
-      "NCT06850727"
+      "NCT06850727",
+      "NCT07900607"
     ],
     "trials": [
       {
@@ -3994,6 +3893,27 @@
         "primary_completion_type": "ESTIMATED",
         "first_posted": "2025-02-27",
         "last_update_posted": "2026-02-11"
+      },
+      {
+        "nct_id": "NCT07900607",
+        "title": "The Mass Balance Recovery, Metabolite Profile and Metabolite Identification of [14C]OD-001 in Healthy Male Participants",
+        "phases": [
+          "PHASE1"
+        ],
+        "stage": "Phase 1",
+        "overall_status": "RECRUITING",
+        "enrollment": 8,
+        "enrollment_type": "ESTIMATED",
+        "lead_sponsor": "Odyssey Therapeutics, Inc.",
+        "collaborators": [],
+        "conditions": [
+          "Health Volunteers"
+        ],
+        "start_date": "2026-10-31",
+        "primary_completion_date": "2026-12",
+        "primary_completion_type": "ESTIMATED",
+        "first_posted": "2026-10-28",
+        "last_update_posted": "2026-11-05"
       }
     ],
     "trial_status": "RECRUITING",
@@ -4002,7 +3922,8 @@
     "verification_level": "API-Verified",
     "source_urls": [
       "https://clinicaltrials.gov/study/NCT06206811",
-      "https://clinicaltrials.gov/study/NCT06850727"
+      "https://clinicaltrials.gov/study/NCT06850727",
+      "https://clinicaltrials.gov/study/NCT07900607"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -4014,9 +3935,9 @@
     "company_id": "pathos",
     "name": "Pocenbrodib",
     "aliases": [],
-    "indication": "mCRPC (Metastatic Castration-resistant Prostate Cancer)",
+    "indication": "Metastatic Castration-Resistant Prostate Cancer",
     "therapeutic_area": "Oncology",
-    "modality": "Multi",
+    "modality": "Small molecule",
     "stage": "Phase 1/2",
     "ai_attribution": "In-Licensed / Acquired",
     "attribution_basis": "Provisional",
@@ -4066,13 +3987,17 @@
     "asset_id": "peptilogics-plg0206",
     "company_id": "peptilogics",
     "name": "PLG0206",
-    "aliases": [],
-    "indication": "Prosthetic-joint Infection",
+    "aliases": [
+      "WLBU2"
+    ],
+    "indication": "Prosthetic Joint Infection",
     "therapeutic_area": "Infectious Disease",
     "modality": "Peptide",
     "stage": "Phase 2/3",
-    "ai_attribution": "AI-Assisted / Physics+ML",
-    "attribution_basis": "Provisional",
+    "ai_attribution": "In-Licensed / Acquired",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1196285/",
+    "attribution_note": "The peptide was published as WLBU2 by University of Pittsburgh researchers in 2005, before Peptilogics was founded.",
     "nct_ids": [
       "NCT05137314",
       "NCT07214311"
@@ -4131,7 +4056,8 @@
     "verification_level": "API-Verified",
     "source_urls": [
       "https://clinicaltrials.gov/study/NCT05137314",
-      "https://clinicaltrials.gov/study/NCT07214311"
+      "https://clinicaltrials.gov/study/NCT07214311",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC1196285/"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -4143,7 +4069,7 @@
     "company_id": "pharos-ibio",
     "name": "PHI-101",
     "aliases": [],
-    "indication": "Platinum-resistant Ovarian Cancer",
+    "indication": "Platinum-Resistant Ovarian Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -4222,7 +4148,7 @@
     "company_id": "proteinqure",
     "name": "PQ203",
     "aliases": [],
-    "indication": "Triple Negative Breast Cancer (TNBC)",
+    "indication": "Triple-Negative Breast Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Peptide",
     "stage": "Phase 1",
@@ -4272,11 +4198,11 @@
     "company_id": "recursion",
     "name": "EXS73565",
     "aliases": [],
-    "indication": "Relapsed or Refractory B-cell Malignancies",
+    "indication": "Relapsed or Refractory B-Cell Cancers",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
-    "ai_attribution": "AI Target-ID / Repurposed",
+    "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
       "NCT06980116"
@@ -4329,11 +4255,11 @@
     "aliases": [
       "REC-4539"
     ],
-    "indication": "Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
-    "ai_attribution": "AI Target-ID / Repurposed",
+    "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
       "NCT07517198"
@@ -4391,11 +4317,11 @@
     "aliases": [
       "REC-617"
     ],
-    "indication": "Head and Neck Squamous Cell Carcinoma (HNSCC)",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
-    "ai_attribution": "AI Target-ID / Repurposed",
+    "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
       "NCT05985655"
@@ -4446,7 +4372,7 @@
     "company_id": "recursion",
     "name": "REC-1245",
     "aliases": [],
-    "indication": "Metastatic Cancers",
+    "indication": "Advanced Solid Tumors and Lymphoma",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -4504,7 +4430,7 @@
       "NSC-D736012"
     ],
     "indication": "Neurofibromatosis Type 2",
-    "therapeutic_area": "Neurology & Psychiatry",
+    "therapeutic_area": "Rare & Genetic",
     "modality": "Small molecule",
     "stage": "Discontinued",
     "ai_attribution": "AI Target-ID / Repurposed",
@@ -4558,7 +4484,7 @@
     "company_id": "recursion",
     "name": "REC-3964",
     "aliases": [],
-    "indication": "Recurrent Clostridioides Difficile Infection",
+    "indication": "Recurrent C. difficile Infection",
     "therapeutic_area": "Infectious Disease",
     "modality": "Small molecule",
     "stage": "Discontinued",
@@ -4612,7 +4538,7 @@
     "company_id": "recursion",
     "name": "REC-4881",
     "aliases": [],
-    "indication": "Solid Tumor",
+    "indication": "Familial Adenomatous Polyposis",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 2",
@@ -4687,7 +4613,7 @@
     "company_id": "recursion",
     "name": "REC-7735",
     "aliases": [],
-    "indication": "Solid Tumors",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -4803,7 +4729,8 @@
     "attribution_source_url": "https://pubmed.ncbi.nlm.nih.gov/38300868/",
     "attribution_note": "People designed lirafugratinib with help from physics simulations. The paper does not mention machine learning.",
     "nct_ids": [
-      "NCT04526106"
+      "NCT04526106",
+      "NCT07359820"
     ],
     "trials": [
       {
@@ -4834,15 +4761,38 @@
         "primary_completion_type": "ACTUAL",
         "first_posted": "2020-08-25",
         "last_update_posted": "2026-12-01"
+      },
+      {
+        "nct_id": "NCT07359820",
+        "title": "A Study of Lirafugratinib in Non-CCA Solid Tumors With FGFR2 Fusion or Rearrangement",
+        "phases": [
+          "PHASE2"
+        ],
+        "stage": "Phase 2",
+        "overall_status": "RECRUITING",
+        "enrollment": 30,
+        "enrollment_type": "ESTIMATED",
+        "lead_sponsor": "Elevar Therapeutics",
+        "collaborators": [],
+        "conditions": [
+          "FGFR2 Gene Fusion/Rearrangement",
+          "Other Solid Tumors, Adult"
+        ],
+        "start_date": "2026-06-04",
+        "primary_completion_date": "2027-09",
+        "primary_completion_type": "ESTIMATED",
+        "first_posted": "2026-01-22",
+        "last_update_posted": "2026-11-09"
       }
     ],
-    "trial_status": "COMPLETED",
-    "primary_completion_date": "2025-09-05",
+    "trial_status": "RECRUITING",
+    "primary_completion_date": "2027-09",
     "partner": "Elevar Therapeutics",
     "verification_level": "API-Verified",
     "source_urls": [
       "https://clinicaltrials.gov/study/NCT04526106",
-      "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220425"
+      "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220425",
+      "https://clinicaltrials.gov/study/NCT07359820"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": {
@@ -4868,7 +4818,9 @@
     "modality": "Small molecule",
     "stage": "Phase 3",
     "ai_attribution": "AI-Assisted / Physics+ML",
-    "attribution_basis": "Provisional",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://pubmed.ncbi.nlm.nih.gov/37916956/",
+    "attribution_note": "The discovery paper credits molecular dynamics simulations, cryo-electron microscopy and a DNA-encoded library screen. It does not mention machine learning.",
     "nct_ids": [
       "NCT05216432",
       "NCT06789913",
@@ -4964,7 +4916,8 @@
     "source_urls": [
       "https://clinicaltrials.gov/study/NCT05216432",
       "https://clinicaltrials.gov/study/NCT06789913",
-      "https://clinicaltrials.gov/study/NCT06982521"
+      "https://clinicaltrials.gov/study/NCT06982521",
+      "https://pubmed.ncbi.nlm.nih.gov/37916956/"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
@@ -4976,7 +4929,7 @@
     "company_id": "relay",
     "name": "RLY-5836",
     "aliases": [],
-    "indication": "Solid Tumor, Adult",
+    "indication": "Advanced Breast Cancer",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -5032,7 +4985,7 @@
     "company_id": "relay",
     "name": "RLY-8161",
     "aliases": [],
-    "indication": "Advanced NRAS-Mutant Melanoma",
+    "indication": "NRAS-Mutant Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1/2",
@@ -5093,7 +5046,7 @@
     "company_id": "schrodinger",
     "name": "SGR-1505",
     "aliases": [],
-    "indication": "Mature B-Cell Neoplasm",
+    "indication": "Mature B-Cell Cancers",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -5170,7 +5123,7 @@
     "indication": "Acute Myeloid Leukemia",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
-    "stage": "Phase 1",
+    "stage": "Discontinued",
     "ai_attribution": "AI-Assisted / Physics+ML",
     "attribution_basis": "Provisional",
     "nct_ids": [
@@ -5205,11 +5158,16 @@
     "partner": null,
     "verification_level": "API-Verified",
     "source_urls": [
-      "https://clinicaltrials.gov/study/NCT05961839"
+      "https://clinicaltrials.gov/study/NCT05961839",
+      "https://www.onclive.com/view/clinical-development-is-discontinued-for-sgr-2921-in-r-r-aml-and-higher-risk-mds"
     ],
     "last_verified_at": "2026-12-21T19:30:40.606Z",
     "approval": null,
-    "stage_override": null,
+    "stage_override": {
+      "stage": "Discontinued",
+      "reason": "Schrödinger ended development in August 2025 after two treatment-related deaths in the Phase 1 trial",
+      "source_url": "https://www.onclive.com/view/clinical-development-is-discontinued-for-sgr-2921-in-r-r-aml-and-higher-risk-mds"
+    },
     "notes": "Auto-discovered at seed via exact lead-sponsor match on ClinicalTrials.gov. Grouping by intervention name and attribution are provisional until curated."
   },
   {
@@ -5217,7 +5175,7 @@
     "company_id": "schrodinger",
     "name": "SGR-3515",
     "aliases": [],
-    "indication": "Advanced Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -5266,7 +5224,7 @@
     "company_id": "silicon-therapeutics",
     "name": "SNX281",
     "aliases": [],
-    "indication": "Advanced Solid Tumor",
+    "indication": "Advanced Solid Tumors",
     "therapeutic_area": "Oncology",
     "modality": "Small molecule",
     "stage": "Phase 1",
@@ -5372,7 +5330,7 @@
       "GSBR-1001290",
       "Aleniglipron"
     ],
-    "indication": "Overweight or Obesity",
+    "indication": "Obesity",
     "therapeutic_area": "Metabolic & Endocrine",
     "modality": "Small molecule",
     "stage": "Phase 3",
@@ -5713,8 +5671,8 @@
     "company_id": "valo",
     "name": "OPL-0401",
     "aliases": [],
-    "indication": "Non-proliferative Diabetic Retinopathy",
-    "therapeutic_area": "Metabolic & Endocrine",
+    "indication": "Diabetic Retinopathy",
+    "therapeutic_area": "Ophthalmology",
     "modality": "Small molecule",
     "stage": "Discontinued",
     "ai_attribution": "AI-Assisted / Physics+ML",
