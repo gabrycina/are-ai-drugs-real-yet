@@ -56,7 +56,7 @@ export default function Methodology() {
       <p>Read it as context, not a score. It describes programmes that succeed, while most do not. Companies often start their first drug years after founding, or license one that is already part-way there.</p>
 
       <h2>What updates by itself</h2>
-      <p>Each day at 06:00 UTC a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
+      <p>Twice a day a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
       <p>Company status, funding, discontinuations and attribution are maintained by hand and can lag.</p>
 
       <h2>Privacy</h2>
