@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { SHELVES, type Drug } from "@/lib/view";
+import { SHELVES, headline, verdict, type Drug } from "@/lib/view";
 
 const COLOR = ["var(--color-stage-0)", "var(--color-stage-1)", "var(--color-stage-1)", "var(--color-stage-2)", "var(--color-stage-3)"];
 const LAST = SHELVES.length - 1;
@@ -26,6 +26,8 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
   const running = useRef<{ stop: () => void }>(null);
   const [open, setOpen] = useState<number>(LAST); // the shelf the drop has got to
   const [hot, setHot] = useState<{ drug: Drug; x: number; y: number } | null>(null);
+
+  const approved = drugs.filter((d) => d.shelf === LAST);
 
   const play = useCallback(() => {
     running.current?.stop();
@@ -64,9 +66,10 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
 
   return (
     <section className="grid pt-10 sm:pt-16 xl:grid-cols-[auto_1fr] xl:gap-x-10">
-      <h2 className="font-serif text-2xl font-semibold">Here is every one of them.</h2>
+      <h2 className="font-serif text-2xl font-semibold"><span className="block">{headline(drugs.length, approved.length).join(" ")}</span> <span className="block">{verdict(approved)}</span></h2>
       <div className="order-1 mt-6 xl:order-none xl:mt-0 xl:mb-3 xl:max-w-sm xl:self-end xl:justify-self-end">
-        <p className="text-lg text-muted">{drugs.length} pills, one per drug, from {companies} companies. Each rests at the furthest stage it has reached.</p>
+        {approved.map((d) => d.roleNote && d.roleSource && <p key={d.id}>{d.roleNote} <a className="link" href={d.roleSource}>Source</a></p>)}
+        <p className="mt-2 text-muted">Each pill is one drug from {companies} AI-first companies, at the furthest stage it reached.</p>
         <a className="link tap" href="#companies">Go to the companies</a>
       </div>
 
@@ -110,6 +113,7 @@ export function Opening({ drugs, companies, hrefFor, children }: { drugs: Drug[]
             <span className="block font-semibold">{hot.drug.name}</span>
             <span className="block">{hot.drug.company}</span>
             <span className="block">{hot.drug.stage === "Discontinued" ? `Dropped after reaching ${hot.drug.reached}` : hot.drug.stage}, {hot.drug.indication}</span>
+            <span className="block">Designed by {hot.drug.designer}</span>
           </Link>
         )}
       </div>

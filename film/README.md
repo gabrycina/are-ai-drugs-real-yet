@@ -14,9 +14,11 @@ curl -O https://files.rcsb.org/download/8STG.pdb
 python film/geometry.py 8STG.pdb film/sdf geo.npz
 blender -b -P film/render.py -- geo.npz out/wide 1920 1080 36 240
 blender -b -P film/render.py -- geo.npz out/tall 780 1560 32 240
+blender -b -P film/render.py -- geo.npz out/wide-mask 1280 720 32 240 matte
+blender -b -P film/render.py -- geo.npz out/tall-mask 520 1040 32 240 matte
 film/encode.sh out public/film
 ```
 
 Add `0,120,239` as a last argument to render only those frames.
 
-If another drug is approved the page text updates itself, but the last claim and this film are about lirafugratinib. Edit `components/Film.tsx` then.
+The two mask films mark what floats nearer than the titles, so molecules pass in front of the lettering. The titles themselves are page text in `components/Film.tsx`.

@@ -101,6 +101,7 @@ export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; yea
               <SortHead k="name" view={view} update={update}>Company</SortHead>
               <SortHead k="stage" view={view} update={update} className="w-28 min-[360px]:w-36 sm:w-56">Stage</SortHead>
               <th scope="col" className="hidden pr-6 font-normal md:table-cell">Lead drug</th>
+              <th scope="col" className="hidden pr-6 font-normal lg:table-cell">Designed by</th>
               <SortHead k="assets" view={view} update={update} className="hidden text-right sm:table-cell">Drugs</SortHead>
               <SortHead k="founded" view={view} update={update} className="hidden text-right lg:table-cell">Founded</SortHead>
               <SortHead k="funding" view={view} update={update} className="hidden text-right sm:table-cell">Funding</SortHead>
@@ -114,10 +115,11 @@ export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; yea
                   <CompanyLink row={r} view={view} />
                   <span className="block text-sm text-muted">{r.country}, {r.status}</span>
                 </th>
-                <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} /></td>
+                <td className="py-3 pr-4"><StageMark stage={r.stage} baseline={view.baseline ? baselineStageAt(year - r.founded) : undefined} />{r.lead && <p className="mt-1 text-sm text-muted lg:hidden">Designed by {r.lead.designer}{!r.lead.checked && " (unchecked)"}</p>}</td>
                 <td className="hidden max-w-xs py-3 pr-6 md:table-cell">
                   {r.lead ? <>{r.lead.name}<span className="block text-sm text-muted">{r.lead.indication}{r.lead.partner && `, with ${r.lead.partner}`}</span></> : <span className="text-muted">No registered trials</span>}
                 </td>
+                <td className="hidden whitespace-nowrap py-3 pr-6 lg:table-cell">{r.lead && <><span className="block first-letter:uppercase">{r.lead.designer}</span><span className="block text-sm text-muted">{r.lead.checked ? "Checked" : "Unchecked"}</span></>}</td>
                 <td className="num hidden py-3 pr-6 text-right sm:table-cell">{r.assets}</td>
                 <td className="num hidden py-3 pr-6 text-right lg:table-cell">{r.founded}</td>
                 <td className="hidden py-3 pr-6 text-right sm:table-cell">

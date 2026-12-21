@@ -12,7 +12,7 @@ Generated 2026-12-21T00:29:52.910Z by `npm run sync-trials -- --report`. Work th
 
 ## 0. Decisions only you can make
 
-- **AI attribution.** Only rentosertib is curated. Every other tag is a company-level default. The "Pure Generative-AI Approvals: 0" figure rests on lirafugratinib being tagged AI-Assisted, so confirm that one first.
+- **AI attribution.** Rentosertib and lirafugratinib are curated. Every other tag is a company-level default. Lirafugratinib is AI-Assisted / Physics+ML: its [discovery paper](https://pubmed.ncbi.nlm.nih.gov/38300868/) credits molecular dynamics simulations and does not mention machine learning, so "Pure Generative-AI Approvals: 0" now rests on a source.
 - **Zasocitinib (Nimbus, Takeda).** Counted under Nimbus, which originated it. Takeda owns it, and FDA priority review was reported with a decision expected in Q1 2027. If approved, the site will show a second approval automatically. Decide now whether originator credit is the rule you want.
 - **Bamlanivimab (AbCellera, Lilly).** Held in the pending queue. It reached Phase 3 and had an emergency authorisation, not a full approval. Adding it would raise AbCellera to Phase 3.
 - **Healx and gaboxadol (OV101).** Excluded. The registry lists Healx as sponsor, but Ovid ran the failed Phase 3 before Healx held an option on the drug.

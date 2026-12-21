@@ -71,37 +71,46 @@
 @keyframes slide { from { transform: translateX(2rem); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
-/* The opening film: a pinned picture, with claims scrolling over it. */
-.film { grid-column: 1 / -1; display: grid; background: #0b2a37; color: var(--color-paper); }
+/* The opening film: a picture pinned to the screen, with titles standing inside the scene. */
+.film { grid-column: 1 / -1; background: #0b2a37; color: var(--color-paper); }
 [data-direct] .film { display: none; }
-.film > * { grid-area: 1 / 1; }
-.film-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; align-self: start; }
-.film-stage :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film-stage video { opacity: 0; transition: opacity 300ms; }
-.film-stage video[data-ready] { opacity: 1; }
-/* Keeps the text side dark enough to read whatever drifts behind it. */
-.film-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 18 27 / 0.72), rgb(4 18 27 / 0.35) 45%, transparent 68%); }
-.film-claims { position: relative; }
-.claim { height: 130svh; view-timeline: --claim; }
-.claim:last-child { height: 115svh; }
-.claim-hold { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding-inline: max(1.5rem, 50vw - 38.5rem); }
-.claim-text { max-width: 46rem; display: grid; gap: 1.25rem; font-size: 1.25rem; line-height: 1.45; }
-.claim-text p { max-width: 27rem; }
-.film-title { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.75rem, min(12.5vw, 15svh), 6.75rem); line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
-.film-link { text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.45); text-underline-offset: 4px; }
-.film-link:hover { text-decoration-color: currentColor; }
-.film :focus-visible { outline-color: var(--color-paper); }
+.film-stage { position: relative; min-height: 100svh; display: grid; overflow: hidden; }
+.film-stage > * { grid-area: 1 / 1; }
+.film-stage :is(img, video, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Shade under the titles, for the pale protein in the last scene. */
+.film-stage::before { content: ""; grid-area: 1 / 1; z-index: 1; background: linear-gradient(transparent 48%, rgb(3 16 24 / 0.6) 74%); }
+.film-stage canvas { opacity: 0; transition: opacity 300ms; }
+.film[data-playing] canvas { opacity: 1; }
+/*
+ * Lettering made of light. This layer is black with mid-tone letters and is added to the
+ * picture ("plus-lighter"): black adds nothing, and the scene's own colour shows in the type.
+ * Keep the letters mid-tone and warm: near white they would hide the scene, and the teal
+ * water turns a warm grey into soft white but a cool one into neon.
+ * The mask is multiplied in first: it is black wherever a molecule floats in front.
+ */
+.film-type { position: relative; z-index: 2; isolation: isolate; display: grid; background: #000; mix-blend-mode: plus-lighter; }
+.film-type canvas { mix-blend-mode: multiply; }
+/* A little below the middle, so the drug drifts over the top of the letters and leaves them readable. */
+.film-titles { display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 26svh 1.5rem 0; }
 @media (orientation: portrait) {
-  .film-stage::after { background: linear-gradient(rgb(4 18 27 / 0.75), rgb(4 18 27 / 0.45) 42%, transparent 60%); }
-  .claim-hold { align-items: flex-start; padding-top: 22svh; }
+  .film-titles { padding-top: 40svh; }
+  .film-stage::before { background: linear-gradient(transparent 70%, rgb(3 16 24 / 0.6) 86%); }
 }
-@supports (animation-timeline: view()) {
-  .claim-text { animation: claim linear both; animation-timeline: --claim; }
+.film-title { max-width: 13ch; padding-block: 0.08em 0.16em; text-align: center; text-wrap: balance; font-family: "Instrument Sans", var(--font-sans); font-weight: 500; font-size: clamp(3.25rem, min(10.5vw, 21svh), 13rem); line-height: 0.95; letter-spacing: -0.055em; color: #d8ccbd; text-shadow: 0 0 0.6em rgb(120 160 160 / 0.28); }
+p.film-title { font-size: 1.75rem; letter-spacing: -0.03em; max-width: none; }
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .film { height: 480svh; }
+  .film-stage { position: sticky; top: 0; height: 100svh; }
+  .film-title, p.film-title { grid-area: 1 / 1; max-width: 13ch; font-size: clamp(3.25rem, min(10.5vw, 21svh), 13rem); letter-spacing: -0.055em; will-change: opacity, transform; }
+  p.film-title { opacity: 0; }
+  /* Nudged so the drug only grazes the letters. In the last scene the title stands below it. */
+  .film-title { translate: 0 4svh; }
+  .film-title:last-child { translate: 0 16svh; }
 }
-@keyframes claim { 0%, 26% { opacity: 0; } 38%, 58% { opacity: 1; } 68%, 100% { opacity: 0; } }
 /* The header lies over the film. The site name would repeat the title right below it. */
-html:not([data-direct]) body:has(.film) .site-header { position: absolute; z-index: 1; width: 100%; border-color: rgb(255 255 255 / 0.2); color: var(--color-paper); }
-html:not([data-direct]) body:has(.film) .site-header :is(p, a:hover) { color: var(--color-paper); }
+html:not([data-direct]) body:has(.film) .site-header { position: absolute; z-index: 1; width: 100%; border-color: rgb(255 255 255 / 0.2); mix-blend-mode: plus-lighter; }
+html:not([data-direct]) body:has(.film) .site-header :is(p, nav) { color: #d2c8bc; }
+html:not([data-direct]) body:has(.film) .site-header a:hover { color: var(--color-paper); }
 html:not([data-direct]) body:has(.film) .site-name { display: none; }
 
 /* The shelves. A shelf's drugs stack upwards from its line, so each pile can be counted. */

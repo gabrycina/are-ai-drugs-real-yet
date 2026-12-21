@@ -56,8 +56,10 @@ function AssetItem({ asset: a }: { asset: Asset }) {
       </div>
       <p className="text-sm">
         <span className="mr-2 inline-block rounded-sm border border-rule px-2 py-1">{a.ai_attribution}{a.attribution_basis === "Provisional" && " (provisional)"}</span>
+
         <span className="text-muted">{a.modality}. {a.verification_level} {day(a.last_verified_at)}.</span>
       </p>
+      {a.attribution_source_url && <p>{a.attribution_note ?? "AI's role checked."} <a className="link" href={a.attribution_source_url}>Source</a></p>}
       {a.approval && (
         <p>FDA approved {day(a.approval.approval_date)} as {a.approval.brand_name}, <a className="num link" href={a.approval.source_url}>{a.approval.application_number}</a></p>
       )}

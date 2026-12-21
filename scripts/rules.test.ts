@@ -9,7 +9,8 @@ import { STAGE_BUCKETS, STAGE_COUNTING_STATUSES, deriveAssetStage, deriveCompany
 import { AssetSchema, CompanySchema, TRIAL_STATUSES, type Trial } from "../lib/schema";
 import { COHORTS } from "../lib/site";
 import { DEFAULT_VIEW, SORT_KEYS, parseView, viewUrl, type View } from "../lib/url-state";
-import { SHELVES, headline, inCohort, selectRows, summarize, usd } from "../lib/view";
+import { RESTS, glide, pace } from "../lib/film";
+import { SHELVES, headline, inCohort, selectRows, summarize, usd, verdict } from "../lib/view";
 import { matchesAlias, nameKey } from "./lib/match";
 import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
 
@@ -181,4 +182,35 @@ test("the schema refuses funding without a source and drugs without a receipt", 
   assert.ok(!CompanySchema.safeParse({ ...c, funding_source_url: null }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], nct_ids: [], trials: [], source_urls: [] }).success);
   assert.ok(!AssetSchema.safeParse({ ...assets[0], stage: "Approved", approval: null }).success);
+});
+
+test("the page only says who designed the approved drugs when each one has a source", () => {
+  const drug = (aiDesigned: boolean, roleSource: string | null) => ({ aiDesigned, roleSource });
+  assert.equal(verdict([]), "");
+  assert.equal(verdict([drug(false, "x")]), "AI did not design it.");
+  assert.equal(verdict([drug(true, "x")]), "AI designed it.");
+  assert.equal(verdict([drug(false, "x"), drug(false, "x")]), "AI designed none of them.");
+  assert.equal(verdict([drug(true, "x"), drug(false, "x")]), "AI designed 1 of them.");
+  assert.equal(verdict([drug(false, "x"), drug(false, null)]), "");
+});
+
+test("the film's pace always moves forward, rests at each title and rushes between them", () => {
+  const step = 1 / 600;
+  const speed = (x: number) => (pace(x + step) - pace(x)) / step;
+  for (let x = 0; x < 1; x += step) assert.ok(pace(Math.min(x + step, 1)) > pace(x), `stalls at ${x}`);
+  RESTS.forEach((rest, i) => assert.ok(Math.abs(pace(i / (RESTS.length - 1)) - rest) < 1e-9));
+  assert.ok(speed(1 / 2) > 5 * speed(1 / 3));
+});
+
+test("the camera speeds up, slows down and settles without overshooting, at any frame rate", () => {
+  for (const fps of [30, 60, 120]) {
+    let c = { at: 0, speed: 0 }, top = 0, topAt = 0;
+    for (let i = 1; i <= fps * 3; i++) {
+      c = glide(c, 1, 1 / fps);
+      assert.ok(c.at <= 1 + 1e-9);
+      if (c.speed > top) [top, topAt] = [c.speed, i / fps];
+    }
+    assert.ok(topAt > 0.1 && topAt < 0.3, `fastest at ${topAt}s`);
+    assert.ok(c.at > 0.999);
+  }
 });

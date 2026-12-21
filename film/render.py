@@ -1,11 +1,14 @@
 """Renders the opening film from film/geometry.py's output.
-Usage: blender -b -P film/render.py -- <geo.npz> <outdir> <width> <height> <samples> <frames> [i,j,k | start:end:step]"""
+Usage: blender -b -P film/render.py -- <geo.npz> <outdir> <width> <height> <samples> <frames> [i,j,k | start:end:step] [matte]
+With "matte" it renders the mask of what floats in front of the titles: black in front, white behind."""
 import bpy, sys, os
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
 
 geo, out, W, H, SPP, N = sys.argv[sys.argv.index("--") + 1:][:6]
 pick = sys.argv[sys.argv.index("--") + 7] if len(sys.argv) > sys.argv.index("--") + 7 else f"0:{N}:1"
+MATTE = sys.argv[-1] == "matte"
+if pick == "matte": pick = f"0:{N}:1"
 W, H, SPP, N = int(W), int(H), int(SPP), int(N)
 frames = range(*map(int, pick.split(":"))) if ":" in pick else [int(x) for x in pick.split(",")]
 G = np.load(geo)
@@ -63,6 +66,16 @@ def material(name, color, rough=0.35, sss=0.0, glow=0.0, fog=(9, 34), spec=0.5, 
     nt.links.new(mix.outputs[0], o.inputs[0])
     return m
 
+def flat(color):
+    """For the mask: one unlit value, or a fade from black to white around the distance the titles stand at."""
+    m = bpy.data.materials.new("flat"); m.use_nodes = True; nt = m.node_tree; em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = (1, 1, 1, 1); em.inputs[1].default_value = color or 0
+    if color is None:
+        cam_, mr = nt.nodes.new("ShaderNodeCameraData"), nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(cam_.outputs["View Distance"], mr.inputs[0]); nt.links.new(mr.outputs[0], em.inputs[1]); PLANE.append(mr)
+    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs[0]); return m
+PLANE = []
+
 w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; nt = w.node_tree
 bg, bg2, lp, mx = nt.nodes["Background"], nt.nodes.new("ShaderNodeBackground"), nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMixShader")
 bg.inputs[0].default_value = rgb("#5f8fae"); bg.inputs[1].default_value = 0.35  # ambient light
@@ -73,6 +86,12 @@ BLUE = {"C": material("C", "#3987e5"), "N": material("N", "#1c5cab"), "O": mater
 WARM = {"C": material("aC", "#e8500c", glow=.25, fog=(30, 90)), "N": material("aN", "#ffb070", glow=.25, fog=(30, 90)), "O": material("aO", "#ffe0c2", glow=.2, fog=(30, 90)), "H": material("aH", "#ff8a4a", glow=.25, fog=(30, 90)), "*": material("aX", "#fff0df", glow=.2, fog=(30, 90))}
 SKIN = material("protein", "#3f7486", rough=0.62, sss=0.3, fog=(10, 33), spec=0.3, bump=0.5, edge="#c9dcd6")
 DUST = material("dust", "#a9cfe6", glow=0.5, fog=(6, 24))
+
+if MATTE:
+    BLUE = dict.fromkeys(BLUE, flat(None)); WARM = dict.fromkeys(WARM, flat(0)); SKIN = DUST = flat(1)
+    for l in list(nt.links): nt.links.remove(l)
+    nt.links.new(bg.outputs[0], nt.nodes["World Output"].inputs[0]); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1
+    S.view_settings.view_transform = "Standard"; S.view_settings.look = "None"; S.cycles.max_bounces = 0
 
 def mesh(name, V, F, mats, idx=None):
     me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], F.tolist())
@@ -165,5 +184,7 @@ for f in frames:
         d["ob"].rotation_quaternion = Quaternion(d["ax"], d["w"] * t * 3) @ d["q"]
     for o_, p, v, _ in dust: o_.location = p + v * t * 2
     ember.location = hero.location + Vector((0.1, -0.9, 0.5)); ember.data.energy = 8 + 34 * ease((t - .6) / .3)
+    for mr in PLANE:
+        far = (hero.location - cam.location).length + 1.2; mr.inputs[1].default_value, mr.inputs[2].default_value = far, far + 2.5
     S.render.filepath = os.path.join(out, f"{f:04d}.png")
     bpy.ops.render.render(write_still=True)

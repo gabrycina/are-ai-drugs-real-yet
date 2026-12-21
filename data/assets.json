@@ -2325,6 +2325,7 @@
     "stage": "Phase 3",
     "ai_attribution": "De Novo / Generative AI",
     "attribution_basis": "Curated",
+    "attribution_source_url": "https://insilico.com/news/xmjsn4l091-insilico-initiates-phase-iii-clinical-tr",
     "nct_ids": [
       "NCT05154240",
       "NCT05938920",
@@ -4795,7 +4796,9 @@
     "modality": "Small molecule",
     "stage": "Approved",
     "ai_attribution": "AI-Assisted / Physics+ML",
-    "attribution_basis": "Provisional",
+    "attribution_basis": "Curated",
+    "attribution_source_url": "https://pubmed.ncbi.nlm.nih.gov/38300868/",
+    "attribution_note": "People designed lirafugratinib with help from physics simulations. The paper does not mention machine learning.",
     "nct_ids": [
       "NCT04526106"
     ],

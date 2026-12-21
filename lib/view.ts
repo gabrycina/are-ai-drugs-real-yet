@@ -4,6 +4,14 @@ import type { Asset, Company } from "./schema";
 import type { Cohort } from "./site";
 import type { SortKey, View } from "./url-state";
 
+/** Who designed the molecule, in the words that follow "Designed by". Short enough for a table cell. */
+export const DESIGNER: Record<Asset["ai_attribution"], string> = {
+  "De Novo / Generative AI": "AI",
+  "AI-Assisted / Physics+ML": "people, computer-aided",
+  "AI Target-ID / Repurposed": "people, AI chose target",
+  "In-Licensed / Acquired": "another company",
+};
+
 /** One table row: everything the list needs and nothing else. Trial records stay on the company page. */
 export type Row = {
   id: string;
@@ -13,7 +21,7 @@ export type Row = {
   status: string;
   listed: boolean;
   stage: Stage;
-  lead: { name: string; indication: string; partner: string | null } | null;
+  lead: { name: string; indication: string; partner: string | null; designer: string; checked: boolean } | null;
   assets: number;
   trials: number;
   funding: number | null;
@@ -40,7 +48,7 @@ export function toRow(c: Company, assets: Asset[]): Row {
     status: statusLabel(c),
     listed: c.status === "Public",
     stage: c.highest_stage,
-    lead: lead ? { name: lead.name, indication: lead.indication, partner: lead.partner } : null,
+    lead: lead ? { name: lead.name, indication: lead.indication, partner: lead.partner, designer: DESIGNER[lead.ai_attribution], checked: lead.attribution_basis === "Curated" } : null,
     assets: own.length,
     trials: own.reduce((n, a) => n + a.nct_ids.length, 0),
     funding: c.total_funding_usd,
@@ -118,17 +126,25 @@ const SHELF: Record<Exclude<Stage, "Discontinued">, number> = {
   Preclinical: 0, "Phase 1": 1, "Phase 1/2": 1, "Phase 2": 2, "Phase 2/3": 3, "Phase 3": 3, Approved: 4,
 };
 
-export type Drug = { id: string; name: string; indication: string; company: string; companyId: string; founded: number; stage: Stage; reached: Stage; shelf: number };
+export type Drug = { id: string; name: string; indication: string; company: string; companyId: string; founded: number; stage: Stage; reached: Stage; shelf: number; designer: string; aiDesigned: boolean; roleNote: string | null; roleSource: string | null };
 
 export function toDrug(a: Asset, c: Company): Drug {
   const reached = reachedStage(a) as keyof typeof SHELF;
-  return { id: a.asset_id, name: a.name, indication: a.indication, company: c.name, companyId: c.id, founded: c.founded_year, stage: a.stage, reached, shelf: SHELF[reached] };
+  return { id: a.asset_id, name: a.name, indication: a.indication, company: c.name, companyId: c.id, founded: c.founded_year, stage: a.stage, reached, shelf: SHELF[reached], designer: DESIGNER[a.ai_attribution], aiDesigned: a.ai_attribution === "De Novo / Generative AI", roleNote: a.attribution_note ?? null, roleSource: a.attribution_source_url ?? null };
 }
 
 /** "81 drugs." / "One approved." Counted from the data, so it updates itself. */
 export function headline(drugs: number, approved: number): string[] {
   const word = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][approved] ?? String(approved);
   return [`${drugs} ${drugs === 1 ? "drug" : "drugs"}.`, approved === 0 ? "None approved yet." : `${word} approved.`];
+}
+
+/** Did AI design what was approved? Says nothing unless every approved drug's answer has a source. */
+export function verdict(approved: Pick<Drug, "aiDesigned" | "roleSource">[]): string {
+  if (!approved.length || approved.some((d) => !d.roleSource)) return "";
+  const byAi = approved.filter((d) => d.aiDesigned).length;
+  if (approved.length === 1) return byAi ? "AI designed it." : "AI did not design it.";
+  return `AI designed ${byAi || "none"} of them.`;
 }
 
 export function usd(n: number): string {

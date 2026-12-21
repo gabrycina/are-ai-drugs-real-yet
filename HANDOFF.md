@@ -11,7 +11,7 @@ Biotech investors and founders will cite this in memos. One wrong number, once f
 - 62 companies, 81 drugs, 147 trials. Trial facts come from ClinicalTrials.gov and refresh daily.
 - 47 companies have no source checked for founding year, headquarters or status.
 - 43 companies have no sourced funding figure.
-- 80 of 81 AI attribution tags are company-level defaults, marked provisional. Only rentosertib was checked.
+- 79 of 81 AI attribution tags are company-level defaults, marked provisional. Rentosertib and lirafugratinib were checked.
 - 14 possible trial matches wait in `data/pending-discoveries.json`.
 
 `NEEDS_REVIEW.md` has the full lists.
@@ -47,5 +47,5 @@ Every drug at Phase 2/3 or later has a curated attribution, the pending queue is
 
 ## Opening film
 
-`components/Film.tsx` plays `public/film/*.mp4` by scroll position. The numbers over it are page text from the data. How to re-render it: `film/README.md`.
+`components/Film.tsx` plays `public/film/*.mp4` by scroll position. Its titles make the case for the site; answers and numbers belong to the data section. How to re-render it: `film/README.md`.
 Safari needs `preload="auto"` set before it decodes a first picture; test any change there in WebKit too.

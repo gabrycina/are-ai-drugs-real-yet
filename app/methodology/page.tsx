@@ -36,7 +36,7 @@ export default function Methodology() {
 
       <h2 id="film">The opening film</h2>
       <p>Nothing in it is invented. The protein is FGFR2 with lirafugratinib bound to it, from the published crystal structure <a className="link" href="https://www.rcsb.org/structure/8STG">PDB 8STG</a> (<a className="link" href="https://doi.org/10.1158/2159-8290.CD-23-0475">Cancer Discovery</a>). The drifting molecules are 21 other tracked drugs whose 3D shapes are in <a className="link" href="https://pubchem.ncbi.nlm.nih.gov">PubChem</a>; each appears many times. Colour, light and the route into the pocket are ours.</p>
-      <p>Lirafugratinib comes from an AI-first company and is approved by the FDA. How much AI contributed to its design is tagged <strong>provisional</strong>, so its approval is not evidence that AI designed it.</p>
+      <p>Lirafugratinib comes from an AI-first company, but AI did not design it. Its <a className="link" href="https://pubmed.ncbi.nlm.nih.gov/38300868/">discovery paper</a> credits people working from long physics simulations of the protein, and does not mention machine learning.</p>
 
       <h2>Funding</h2>
       <p>A figure appears only with a source and date, and reflects what that source says. Sources count differently: some are rounded, some leave out IPO proceeds, some come from data aggregators. The total adds up only the companies with a sourced figure, so it understates the field.</p>

@@ -111,6 +111,7 @@ async function main() {
         stage: "Preclinical",
         ai_attribution: opt.attribution ? Attribution.parse(opt.attribution) : c.default_attribution,
         attribution_basis: curated ? "Curated" : "Provisional",
+        ...(curated && { attribution_source_url: opt.source }),
         nct_ids: ncts,
         trials,
         trial_status: null,
