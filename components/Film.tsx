@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { RESTS, clamp, glide, pace, painter } from "@/lib/film";
 
 /** The argument for this site, one line per scene. The answer belongs to the data below, not here. */
@@ -20,9 +19,6 @@ const ramp = (x: number, a: number, b: number) => clamp((x - a) / (b - a));
  * Without motion or JavaScript the first frame stays, with the four lines over it.
  */
 export function Film() {
-  // Decided once: opening a company from the table must not remove the film above it and move the page.
-  const path = usePathname();
-  const [shown] = useState(path === "/");
   const film = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const picture = useRef<HTMLCanvasElement>(null);
@@ -87,7 +83,6 @@ export function Film() {
     return () => { stop.abort(); watch.disconnect(); cancelAnimationFrame(frame); if (url) URL.revokeObjectURL(url); };
   }, []);
 
-  if (!shown) return null;
   return (
     <section ref={film} className="film" aria-label="Introduction">
       <div className="film-stage">

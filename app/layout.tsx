@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   title: { default: SITE.name, template: `%s | ${SITE.name}` },
   description: SITE.description,
   robots: SITE.launched ? undefined : { index: false, follow: false },
-  alternates: { types: { "application/rss+xml": "/feed.xml", "application/feed+json": "/feed.json" } },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -38,7 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="site-name tap font-display text-lg font-medium max-sm:hidden">{SITE.name}</Link>
             <nav className="flex gap-x-6 whitespace-nowrap max-sm:w-full max-sm:gap-x-3 max-sm:justify-between">
               <Link className="tap hover:text-link" href="/#companies">Companies</Link>
-              <Link className="tap hover:text-link" href="/changelog">Clinical moves</Link>
+              <Link className="tap hover:text-link" href="/drugs">Drugs</Link>
+              <Link className="tap hover:text-link" href="/changelog"><span className="max-[374px]:hidden">Clinical moves</span><span className="min-[375px]:hidden">Moves</span></Link>
               <Link className="tap hover:text-link" href="/methodology">Methodology</Link>
             </nav>
             <p className="ml-auto py-2 text-sm text-muted max-lg:hidden">
@@ -52,9 +52,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted sm:px-6">
             <p className="flex flex-wrap gap-x-6">
               <Link className="link tap sm:hidden" href="/">{SITE.name}</Link>
+              <Link className="link tap" href="/answers">Short answers</Link>
               <a className="link tap" href={SITE.x}>{SITE.handle}</a>
               <a className="link tap" href={SITE.repo}>Source and edit history</a>
               <a className="link tap" href={SITE.licenseUrl}>Data {SITE.license}</a>
+              <Link className="link tap" href="/methodology#cite">Cite</Link>
             </p>
             <p>Data from ClinicalTrials.gov and openFDA, which do not endorse this site. Not medical or investment advice.</p>
           </div>

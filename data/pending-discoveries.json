@@ -315,26 +315,6 @@
       ],
       "first_seen": "2026-12-21",
       "source_url": "https://clinicaltrials.gov/study/NCT02876796"
-    },
-    {
-      "key": "ctgov:NCT07359820",
-      "kind": "ctgov_trial",
-      "company_id": "relay",
-      "match_reason": "trial of tracked partnered asset relay-lirafugratinib-rly-4008",
-      "nct_id": "NCT07359820",
-      "application_number": null,
-      "title": "A Study of Lirafugratinib in Non-CCA Solid Tumors With FGFR2 Fusion or Rearrangement",
-      "sponsor": "Elevar Therapeutics",
-      "collaborators": [],
-      "phases": [
-        "PHASE2"
-      ],
-      "status": "RECRUITING",
-      "interventions": [
-        "Lirafugratinib"
-      ],
-      "first_seen": "2026-12-21",
-      "source_url": "https://clinicaltrials.gov/study/NCT07359820"
     }
   ]
 }

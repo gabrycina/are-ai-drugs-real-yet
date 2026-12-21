@@ -9,6 +9,7 @@
     "lint": "eslint",
     "sync-trials": "tsx scripts/sync-trials.ts",
     "validate-data": "tsx scripts/validate-data.ts",
+    "notify-search": "tsx scripts/notify-search.ts",
     "typecheck": "tsc --noEmit",
     "curate": "tsx scripts/curate.ts",
     "test": "tsx --test scripts/rules.test.ts scripts/sync-route.test.ts",

@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
 import { BASELINE_MILESTONES } from "@/lib/derive";
+import { sync } from "@/lib/data";
+import { pageMetadata } from "@/lib/metadata";
 import { SITE } from "@/lib/site";
+import { day } from "@/lib/view";
 
-export const metadata: Metadata = { title: "Methodology", description: "What counts, what does not, and how every number is computed." };
+export const metadata = pageMetadata({ title: "How AI drugs are counted: methodology", description: "Which companies are tracked, how a drug's clinical stage is decided, what counts as designed by AI, and where every number comes from.", path: "/methodology" });
 
 export default function Methodology() {
   return (
@@ -58,6 +60,10 @@ export default function Methodology() {
       <h2>What updates by itself</h2>
       <p>Twice a day a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
       <p>Company status, funding, discontinuations and attribution are maintained by hand and can lag.</p>
+
+      <h2 id="cite">Cite or reuse</h2>
+      <p>The data is free to use, including commercially, under <a className="link" href={SITE.licenseUrl}>{SITE.license}</a>, with a link back here. Files: <a className="link" href="/export/companies.csv" download>companies</a>, <a className="link" href="/export/assets.csv" download>drugs</a>, <a className="link" href="/export/dataset.json" download>everything as JSON</a>.</p>
+      <p>Suggested citation: {SITE.name} ({sync.last_synced_at.slice(0, 4)}). {SITE.url.replace("https://", "")}. Data synced {day(sync.last_synced_at)}.</p>
 
       <h2>Privacy</h2>
       <p>Visits, clicks and shares are counted with <a className="link" href="https://posthog.com">PostHog</a>, on servers in the EU. It sets no cookies and stores nothing on your device.</p>

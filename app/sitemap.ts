@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { companies, sync } from "@/lib/data";
+import { pages } from "@/lib/pages";
 import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/changelog", "/methodology", ...companies.map((c) => `/company/${c.id}`)].map((p) => ({ url: `${SITE.url}${p}`, lastModified: sync.last_synced_at }));
+  return pages.map((p) => ({ url: `${SITE.url}${p.path === "/" ? "" : p.path}`, lastModified: p.changed }));
 }

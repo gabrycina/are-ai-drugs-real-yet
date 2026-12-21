@@ -29,6 +29,11 @@ jobs:
           git commit -m "data: daily sync, ${{ steps.sync.outputs.changes }} change(s)"
           git pull --rebase
           git push
+      - name: Tell search engines what changed
+        if: steps.sync.outputs.changes > 0
+        continue-on-error: true
+        env: { NEXT_PUBLIC_SITE_URL: "https://are-ai-drugs-real-yet.vercel.app" }
+        run: npm run notify-search
       - name: Open an issue for new matches
         if: steps.sync.outputs.new_pending > 0
         env: { GH_TOKEN: "${{ github.token }}" }
