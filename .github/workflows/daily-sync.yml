@@ -1,7 +1,7 @@
 name: Daily sync
 on:
   schedule:
-    # Off the hour, when GitHub is least likely to skip a run, and twice so one skipped run costs hours, not a day.
+    # A backup. Vercel's timer (vercel.json) is what normally starts this job.
     - cron: "17 6,18 * * *"
   workflow_dispatch:
 permissions:

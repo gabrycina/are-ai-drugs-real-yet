@@ -50,12 +50,19 @@ npm run curate -- add-receipt --company x --name Y --stage "Phase 1" --indicatio
 
 ## Deploy
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new). No build settings or environment variables are needed. With a custom domain, set `NEXT_PUBLIC_SITE_URL` to it so share cards and feeds use the right address. For analytics, set the two PostHog values in `.env.example` and turn on cookieless mode in the PostHog project, which otherwise drops every event.
-2. In GitHub, check that Actions is enabled. No secrets are needed: both APIs are public and the workflow uses the built-in token.
+1. Import the repository at [vercel.com/new](https://vercel.com/new). No build settings are needed, and the site runs without environment variables. With a custom domain, set `NEXT_PUBLIC_SITE_URL` to it so share cards and feeds use the right address. For analytics, set the two PostHog values in `.env.example` and turn on cookieless mode in the PostHog project, which otherwise drops every event.
+2. In GitHub, check that Actions is enabled. The workflow itself needs no secrets.
 3. If you protect `main`, allow GitHub Actions to push to it, or the daily commit will fail.
 4. Run the sync once by hand: Actions, Daily sync, Run workflow. Its commit triggers a Vercel deploy.
 
-GitHub pauses scheduled workflows after 60 days without repository activity. The daily data commit normally prevents that.
+### What starts the sync
+
+Vercel's timer calls `/api/sync` at about 08:00 and 20:00 UTC (`vercel.json`), and that starts the Daily sync workflow. GitHub's own timer (`daily-sync.yml`) is only a backup: it did not start a single run on launch day.
+
+The route needs two production settings in Vercel:
+
+- `CRON_SECRET`: any long random string. Vercel sends it with each timed call, and the route refuses calls without it.
+- `GITHUB_SYNC_TOKEN`: a fine-grained GitHub token for this repository only, with Actions set to read and write. **The current one expires on 21 December 2027.** After that the timed calls fail with a 502 in Vercel's logs until it is replaced.
 
 ## Launch
 

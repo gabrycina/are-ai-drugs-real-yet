@@ -11,7 +11,7 @@
     "validate-data": "tsx scripts/validate-data.ts",
     "typecheck": "tsc --noEmit",
     "curate": "tsx scripts/curate.ts",
-    "test": "tsx --test scripts/rules.test.ts",
+    "test": "tsx --test scripts/rules.test.ts scripts/sync-route.test.ts",
     "test:browser": "tsx --test scripts/browser.test.ts"
   },
   "dependencies": {
