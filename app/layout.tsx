@@ -33,14 +33,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </p>
         )}
         <header className="site-header border-b border-rule">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 py-2 sm:px-6">
-            <Link href="/" className="site-name tap font-display text-lg font-medium">{SITE.name}</Link>
-            <nav className="flex gap-6">
+          <div className="mx-auto flex max-w-7xl items-center gap-x-6 px-4 py-2 sm:px-6">
+            <Link href="/" className="site-name tap font-display text-lg font-medium max-sm:hidden">{SITE.name}</Link>
+            <nav className="flex gap-x-6 whitespace-nowrap max-sm:w-full max-sm:gap-x-3 max-sm:justify-between">
               <Link className="tap hover:text-link" href="/#companies">Companies</Link>
               <Link className="tap hover:text-link" href="/changelog">Clinical moves</Link>
               <Link className="tap hover:text-link" href="/methodology">Methodology</Link>
             </nav>
-            <p className="py-2 text-sm text-muted lg:ml-auto">
+            <p className="ml-auto py-2 text-sm text-muted max-lg:hidden">
               <span className="mr-1">Last synced via ClinicalTrials.gov API</span> <time className="num whitespace-nowrap" dateTime={sync.last_synced_at}>{stamp(sync.last_synced_at)}</time>
             </p>
           </div>
@@ -50,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="mt-16 border-t border-rule">
           <div className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted sm:px-6">
             <p className="flex flex-wrap gap-x-6">
+              <Link className="link tap sm:hidden" href="/">{SITE.name}</Link>
               <a className="link tap" href={SITE.x}>{SITE.handle}</a>
               <a className="link tap" href={SITE.repo}>Source and edit history</a>
               <a className="link tap" href={SITE.licenseUrl}>Data {SITE.license}</a>
