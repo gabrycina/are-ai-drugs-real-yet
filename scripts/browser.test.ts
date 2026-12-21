@@ -237,7 +237,9 @@ describe("site", { concurrency: 3 }, () => {
       await Promise.all(["/", "/?baseline=1", "/company/nimbus", "/changelog", "/methodology"].map(async (path) => {
         const context = { viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 1000 };
         await visit(path, async (p) => {
+          if (path.startsWith("/company")) await opened(p);
           const r = await p.evaluate(async (width) => {
+            await Promise.all(document.querySelector("dialog")?.getAnimations().map((a) => a.finished) ?? []); // measured at rest, not mid-slide
             const shift = await new Promise<number>((done) => {
               let sum = 0;
               new PerformanceObserver((l) => l.getEntries().forEach((e) => (sum += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
