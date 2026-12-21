@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
-import { assets, companies, sync } from "@/lib/data";
-import { STAGE_BUCKETS } from "@/lib/derive";
+import { assets, companies, rows, sync } from "@/lib/data";
+import { STAGE_BUCKETS, bucketOf, type StageBucket } from "@/lib/derive";
 import { SITE } from "@/lib/site";
-import { day, leadAsset, summarize, usd } from "@/lib/view";
+import { day, headline, summarize, usd } from "@/lib/view";
 
 const FILL = ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b", "#a9b1b9"];
 const INK = "#14212e";
@@ -20,25 +20,26 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 export function GET(req: NextRequest) {
   const c = companies.find((x) => x.id === req.nextUrl.searchParams.get("company"));
-  const own = c ? assets.filter((a) => a.company_id === c.id) : assets;
-  const s = summarize(c ? [c] : companies, own);
-  const lead = c && leadAsset(own);
-  const counts = c ? s.assetStages : s.companyStages;
-  const total = c ? s.assets : s.companies;
-
-  const stats = c
-    ? [[c.highest_stage, "Highest stage"], [String(s.assets), "Drug assets"], [String(s.trials), "Registered trials"]]
-    : [[String(s.companies), "Companies"], [usd(s.capital), `Capital, ${s.funded} sourced`], [String(s.approved), "FDA approvals"], [String(s.generativeApproved), "Generative-AI approvals"]];
+  const row = c && rows.find((r) => r.id === c.id);
+  const s = summarize(rows);
+  const own = c ? assets.filter((a) => a.company_id === c.id) : [];
+  const counts: Record<StageBucket, number> = c
+    ? (Object.fromEntries(STAGE_BUCKETS.map((b) => [b, own.filter((a) => bucketOf(a.stage) === b).length])) as Record<StageBucket, number>)
+    : s.stages;
+  const total = c ? own.length : s.companies;
+  const stats = row
+    ? [[row.stage, "Highest stage"], [String(row.assets), row.assets === 1 ? "Drug" : "Drugs"], [String(row.trials), row.trials === 1 ? "Registered trial" : "Registered trials"]]
+    : [[String(s.companies), "Companies"], [usd(s.capital), `Capital, ${s.funded} sourced`], [String(s.generativeApproved), "Generative-AI approvals"]];
 
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#fff", color: INK, padding: "52px 64px", borderTop: `14px solid ${FILL[3]}` }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 26, color: MUTED }}>{c ? SITE.name : "AI-first drug companies, checked against public registries"}</div>
-          <div style={{ display: "flex", fontSize: c && c.name.length > 26 ? 56 : 76, letterSpacing: -2.5, marginTop: 6 }}>{c ? c.name : SITE.name}</div>
-          {c && (
+          <div style={{ display: "flex", fontSize: 26, color: MUTED }}>{SITE.name}</div>
+          <div style={{ display: "flex", fontSize: !c || c.name.length > 26 ? 56 : 76, letterSpacing: -2.5, marginTop: 6 }}>{c ? c.name : headline(s.approved, s.generativeApproved).join(" ")}</div>
+          {row && (
             <div style={{ display: "flex", fontSize: 28, color: MUTED, marginTop: 6 }}>
-              {[`Founded ${c.founded_year}`, c.ticker ?? c.status, lead && `Lead: ${lead.name}`].filter(Boolean).join("  /  ")}
+              {[`Founded ${row.founded}`, row.status, row.lead && `Lead drug ${row.lead.name}`].filter(Boolean).join(", ")}
             </div>
           )}
         </div>

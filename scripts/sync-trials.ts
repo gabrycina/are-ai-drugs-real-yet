@@ -396,7 +396,7 @@ function reconstructRecentHistory() {
       }
       if (["TERMINATED", "WITHDRAWN", "SUSPENDED"].includes(t.overall_status) && t.last_update_posted && t.last_update_posted >= cutoff) {
         emit({ ...base, date: t.last_update_posted, type: "trial_stopped", from: null, to: t.overall_status,
-          summary: `${cname} · ${a.name}: ${t.nct_id} listed as ${human(t.overall_status)} (record updated ${t.last_update_posted})` });
+          summary: `${cname} · ${a.name}: ${t.nct_id} listed as ${human(t.overall_status)}` });
       }
     }
   }

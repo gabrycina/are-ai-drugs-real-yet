@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Methodology", description: "What cou
 
 export default function Methodology() {
   return (
-    <div className="prose max-w-3xl py-12">
-      <h1 className="font-serif text-4xl font-semibold">Methodology</h1>
+    <div className="prose py-10 sm:py-16">
+      <h1 className="font-serif text-2xl font-semibold">Methodology</h1>
       <p className="mt-4 text-lg text-muted">Every number here is computed from public files by published rules. If a fact has no source, it is left blank.</p>
 
       <h2>Who is tracked</h2>
@@ -24,8 +24,7 @@ export default function Methodology() {
       </ul>
 
       <h2>AI attribution</h2>
-      <div className="overflow-x-auto">
-        <table>
+      <table>
           <tbody>
             <tr><th>De Novo / Generative AI</th><td>The molecule itself was proposed by a generative model, then optimised.</td></tr>
             <tr><th>AI-Assisted / Physics+ML</th><td>People designed the molecule with material help from simulation or machine-learning predictions.</td></tr>
@@ -33,8 +32,7 @@ export default function Methodology() {
             <tr><th>In-Licensed / Acquired</th><td>The molecule came from another organisation. AI may guide development, but did not create it.</td></tr>
           </tbody>
         </table>
-      </div>
-      <p className="mt-4">No registry records how a drug was designed, so this tag is always a human judgement. Tags marked <strong>provisional</strong> are the company&rsquo;s usual approach applied as a default and have not been checked drug by drug.</p>
+      <p>No registry records how a drug was designed, so this tag is always a human judgement. Tags marked <strong>provisional</strong> are the company&rsquo;s usual approach applied as a default and have not been checked drug by drug.</p>
 
       <h2>Funding</h2>
       <p>A figure appears only with a source and date, and reflects what that source says. Sources count differently: some are rounded, some leave out IPO proceeds, some come from data aggregators. The total adds up only the companies with a sourced figure, so it understates the field.</p>
@@ -45,22 +43,20 @@ export default function Methodology() {
         <li><strong>Curated Receipt:</strong> backed by a published source, with no registry record found.</li>
       </ul>
 
-      <h2>The pharma baseline</h2>
+      <h2 id="baseline">The pharma baseline</h2>
       <p>New drugs commonly take around 10 to 13 years from discovery to approval. The optional overlay marks where a typical programme would be at each company&rsquo;s age, using these rounded assumptions:</p>
-      <div className="overflow-x-auto">
-        <table>
+      <table>
           <thead><tr><th>Stage</th><th>Years from start</th></tr></thead>
           <tbody>{BASELINE_MILESTONES.map((m) => <tr key={m.stage}><td>{m.stage}</td><td className="num">{m.years}</td></tr>)}</tbody>
         </table>
-      </div>
-      <p className="mt-4">Read it as context, not a score. It describes programmes that succeed, while most do not. Companies often start their first drug years after founding, or license one that is already part-way there.</p>
+      <p>Read it as context, not a score. It describes programmes that succeed, while most do not. Companies often start their first drug years after founding, or license one that is already part-way there.</p>
 
       <h2>What updates by itself</h2>
       <p>Each day at 06:00 UTC a script re-reads every tracked trial and checks openFDA. Changes in phase, status or completion date are committed to the public repository and listed under Clinical moves. New trials that might belong to a tracked company go to a review queue and are never published automatically.</p>
       <p>Company status, funding, discontinuations and attribution are maintained by hand and can lag.</p>
 
       <h2>Corrections</h2>
-      <p>Use <strong>Submit a receipt</strong> on any company with a trial ID or official link, or reply to <a className="link" href={SITE.x}>{SITE.handle}</a> on X. Accepted corrections are visible in the <a className="link" href={`${SITE.repo}/commits/main/data`}>edit history</a>.</p>
+      <p>Use <strong>Dispute</strong> on any company with a trial ID or official link, or reply to <a className="link" href={SITE.x}>{SITE.handle}</a> on X. Accepted corrections are visible in the <a className="link" href={`${SITE.repo}/commits/main/data`}>edit history</a>.</p>
     </div>
   );
 }
