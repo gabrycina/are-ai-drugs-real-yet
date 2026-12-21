@@ -61,6 +61,11 @@ export function deriveAssetStage(a: Pick<Asset, "approval" | "stage_override" | 
   return maxStage(a.trials.filter(trialCounts).map((t) => t.stage as Stage));
 }
 
+/** How far a drug got, even if it was later dropped. */
+export function reachedStage(a: Pick<Asset, "stage" | "trials">): Stage {
+  return a.stage === "Discontinued" ? maxStage(a.trials.filter(trialCounts).map((t) => t.stage as Stage)) : a.stage;
+}
+
 /** Company highest stage over its non-discontinued assets. No assets = Preclinical. */
 export function deriveCompanyStage(assets: Pick<Asset, "stage">[]): Stage {
   if (assets.length === 0) return "Preclinical";

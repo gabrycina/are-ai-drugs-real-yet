@@ -1,5 +1,5 @@
 import { COHORT_CUTOFF_YEAR, STAGE_RANK, type Stage } from "./constants";
-import { STAGE_BUCKETS, bucketOf, maxStage, type StageBucket } from "./derive";
+import { STAGE_BUCKETS, bucketOf, maxStage, reachedStage, type StageBucket } from "./derive";
 import type { Asset, Company } from "./schema";
 import type { Cohort } from "./site";
 import type { SortKey, View } from "./url-state";
@@ -57,7 +57,7 @@ export function toRow(c: Company, assets: Asset[]): Row {
 /** "Schrödinger" and "schrodinger" must find each other. */
 export const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export const inCohort = (r: Row, cohort: Cohort) =>
+export const inCohort = (r: { founded: number }, cohort: Cohort) =>
   cohort === "all" || (cohort === "le2020") === (r.founded <= COHORT_CUTOFF_YEAR);
 
 export function summarize(rows: Row[]) {
@@ -66,6 +66,7 @@ export function summarize(rows: Row[]) {
     companies: rows.length,
     capital: sum((r) => r.funding ?? 0),
     funded: rows.filter((r) => r.funding !== null).length,
+    drugs: sum((r) => r.assets),
     approved: sum((r) => r.approved),
     generativeApproved: sum((r) => r.generativeApproved),
     stages: Object.fromEntries(
@@ -111,12 +112,23 @@ export function leadAsset(assets: Asset[]): Asset | undefined {
   return live.find((a) => a.stage === top) ?? assets[0];
 }
 
-/** "One approved drug. None from generative AI." Follows the attribution tags, so it updates itself. */
-export function headline(approved: number, generative: number): string[] {
-  const word = (n: number) => ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] ?? String(n);
-  if (approved === 0) return ["No approved drugs yet."];
-  const tail = generative === 0 ? "None" : generative === approved ? (approved === 1 ? "It came" : "All") : word(generative);
-  return [`${word(approved)} approved ${approved === 1 ? "drug" : "drugs"}.`, `${tail} from generative AI.`];
+/** The five levels of the opening scene. Every drug rests on the one it reached. */
+export const SHELVES = ["Preclinical", "Phase 1 and 1/2", "Phase 2", "Phase 2/3 and 3", "Approved"] as const;
+const SHELF: Record<Exclude<Stage, "Discontinued">, number> = {
+  Preclinical: 0, "Phase 1": 1, "Phase 1/2": 1, "Phase 2": 2, "Phase 2/3": 3, "Phase 3": 3, Approved: 4,
+};
+
+export type Drug = { id: string; name: string; indication: string; company: string; companyId: string; founded: number; stage: Stage; reached: Stage; shelf: number };
+
+export function toDrug(a: Asset, c: Company): Drug {
+  const reached = reachedStage(a) as keyof typeof SHELF;
+  return { id: a.asset_id, name: a.name, indication: a.indication, company: c.name, companyId: c.id, founded: c.founded_year, stage: a.stage, reached, shelf: SHELF[reached] };
+}
+
+/** "81 drugs." / "One approved." Counted from the data, so it updates itself. */
+export function headline(drugs: number, approved: number): string[] {
+  const word = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][approved] ?? String(approved);
+  return [`${drugs} ${drugs === 1 ? "drug" : "drugs"}.`, approved === 0 ? "None approved yet." : `${word} approved.`];
 }
 
 export function usd(n: number): string {

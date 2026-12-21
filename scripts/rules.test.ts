@@ -4,12 +4,12 @@ import { test } from "node:test";
 import * as fc from "fast-check";
 import { ATTRIBUTIONS, MODALITIES, STAGES, STAGE_RANK } from "../lib/constants";
 import { cell } from "../lib/csv";
-import { assets, companies, rows } from "../lib/data";
+import { assets, companies, drugs, rows } from "../lib/data";
 import { STAGE_BUCKETS, STAGE_COUNTING_STATUSES, deriveAssetStage, deriveCompanyStage, stageFromPhases } from "../lib/derive";
 import { AssetSchema, CompanySchema, TRIAL_STATUSES, type Trial } from "../lib/schema";
 import { COHORTS } from "../lib/site";
 import { DEFAULT_VIEW, SORT_KEYS, parseView, viewUrl, type View } from "../lib/url-state";
-import { headline, inCohort, selectRows, summarize, usd } from "../lib/view";
+import { SHELVES, headline, inCohort, selectRows, summarize, usd } from "../lib/view";
 import { matchesAlias, nameKey } from "./lib/match";
 import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
 
@@ -85,6 +85,13 @@ test("the lead drug shown is the one that sets the company's stage", () => {
   for (const r of rows.filter((x) => x.lead)) {
     assert.ok(assets.some((a) => a.company_id === r.id && a.name === r.lead!.name && a.stage === r.stage), r.name);
   }
+});
+
+test("the opening scene shows every drug once, on the shelf its trials support", () => {
+  assert.equal(drugs.length, assets.length);
+  assert.ok(drugs.every((d) => SHELVES[d.shelf]), "every drug has a shelf");
+  assert.equal(drugs.filter((d) => d.shelf === SHELVES.length - 1).length, assets.filter((a) => a.approval).length);
+  for (const d of drugs.filter((x) => x.stage === "Discontinued")) assert.notEqual(d.reached, "Discontinued");
 });
 
 test("a trial that has not started never changes a stage", () =>

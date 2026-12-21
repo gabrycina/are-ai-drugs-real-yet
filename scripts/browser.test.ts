@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { after, before, describe, test } from "node:test";
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright-core";
-import companies from "../data/companies.json";
+import { companies, drugs } from "../lib/data";
+import { SHELVES } from "../lib/view";
 
 const PORT = 4391;
 const BASE = process.env.BASE ?? `http://localhost:${PORT}`;
@@ -50,6 +51,33 @@ const focused = (p: Page) => p.evaluate(() => document.activeElement?.textConten
 const total = companies.length;
 
 describe("site", { concurrency: 3 }, () => {
+  test("the opening drop ends on the true counts, plays once, and its pills open companies", () =>
+    visit("/", async (p) => {
+      const counts = () => p.locator(".shelf .num").allTextContents();
+      const moving = () => p.evaluate(() => document.getAnimations().some((a) => (a.effect as KeyframeEffect).target?.classList.contains("pill")));
+      await p.waitForFunction(() => document.querySelector(".shelf:last-child .num")?.textContent !== "0" && !document.getAnimations().length);
+      const expected = SHELVES.map((_, i) => String(drugs.filter((d) => d.shelf === i && d.stage !== "Discontinued").length));
+      assert.deepEqual(await counts(), expected);
+      assert.equal(await p.locator(".pill").count(), drugs.length);
+      await p.locator(".shelf:last-child .pill").hover();
+      const approved = drugs.find((d) => d.shelf === SHELVES.length - 1)!;
+      await p.locator(".scene a", { hasText: approved.name }).waitFor();
+      await p.locator(".shelf:last-child .pill").click();
+      await opened(p);
+      assert.equal(url(p).pathname, `/company/${approved.companyId}`);
+      await p.goto(BASE, { waitUntil: "networkidle" });
+      assert.equal(await moving(), false, "it should not replay on a second visit");
+      await p.getByRole("button", { name: "Replay" }).click();
+      assert.equal(await moving(), true);
+    }));
+
+  test("with reduced motion the scene is simply there", () =>
+    visit("/", async (p) => {
+      assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
+      assert.ok(await p.locator(".pill").last().isVisible());
+      assert.equal(await p.getByRole("button", { name: "Replay" }).isVisible(), false);
+    }, { reducedMotion: "reduce" }));
+
   test("search is kept in the address, through refresh, open and close", () =>
     visit("/", async (p) => {
       await p.locator("input[type=search]").pressSequentially("zasocitinib");

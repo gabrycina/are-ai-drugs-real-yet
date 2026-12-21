@@ -7,7 +7,8 @@ import { ATTRIBUTIONS, MODALITIES } from "@/lib/constants";
 import { STAGE_BUCKETS, baselineStageAt, type StageBucket } from "@/lib/derive";
 import { COHORTS, disputeUrl } from "@/lib/site";
 import { DEFAULT_VIEW, parseView, viewUrl, type SortKey, type View } from "@/lib/url-state";
-import { headline, inCohort, selectRows, summarize, usd, type Row } from "@/lib/view";
+import { inCohort, selectRows, summarize, usd, type Drug, type Row } from "@/lib/view";
+import { Opening } from "./Opening";
 import { BUCKET_BG, StageMark } from "./StageMark";
 
 const listeners = new Set<() => void>();
@@ -34,26 +35,23 @@ function useView(): [View, (patch: Partial<View>) => void] {
   return [view, update];
 }
 
-export function Tracker({ rows, year }: { rows: Row[]; year: number }) {
+export function Tracker({ rows, drugs, year }: { rows: Row[]; drugs: Drug[]; year: number }) {
   const [view, update] = useView();
   const s = useMemo(() => summarize(rows.filter((r) => inCohort(r, view.cohort))), [rows, view.cohort]);
+  const inScene = useMemo(() => drugs.filter((d) => inCohort(d, view.cohort)), [drugs, view.cohort]);
   const shown = useMemo(() => selectRows(rows, view), [rows, view]);
   const clear = () => update({ q: "", stage: "", role: "", modality: "", owner: "" });
   const filtered = view.q || view.stage || view.role || view.modality || view.owner;
 
   return (
     <>
-      <section className="pt-10 sm:pt-16">
-        <h1 className="max-w-4xl text-balance font-serif text-2xl font-semibold">{headline(s.approved, s.generativeApproved).map((line) => <span key={line} className="inline-block">{line}&nbsp;</span>)}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted">
-          The progress of {s.companies} AI-first drug companies, checked daily against ClinicalTrials.gov and openFDA.
-        </p>
-        <div role="group" aria-label="Company cohort" className="mt-6 inline-flex rounded-sm border border-ink">
+      <Opening drugs={inScene} companies={s.companies} hrefFor={(id) => viewUrl(view, `/company/${id}`)}>
+        <div role="group" aria-label="Company cohort" className="inline-flex rounded-sm border border-ink">
           {COHORTS.map((c) => (
             <button key={c.id} aria-pressed={view.cohort === c.id} onClick={() => update({ cohort: c.id })} className="btn px-4 aria-pressed:bg-ink aria-pressed:text-paper">{c.label}</button>
           ))}
         </div>
-      </section>
+      </Opening>
 
       <section aria-label="Key figures" className="mt-10 border-y border-ink py-6">
         <dl className="grid grid-cols-3 gap-x-4 sm:gap-x-6">

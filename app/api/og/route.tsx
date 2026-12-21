@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 import { day, headline, summarize, usd } from "@/lib/view";
 
 // Satori cannot read CSS variables: these repeat the tokens in globals.css.
-const FILL = ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b", "#a9b1b9"];
+const FILL = ["#86b6ef", "#3987e5", "#1c5cab", "#d9480f", "#a9b1b9"];
 const INK = "#14212e";
 const MUTED = "#566473";
 
@@ -39,11 +39,11 @@ export async function GET(req: NextRequest) {
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: "Sans", background: "#fdfefe", color: INK, padding: "52px 64px", borderTop: `14px solid ${FILL[3]}` }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", fontFamily: "Sans", background: "#fdfefe", color: INK, padding: "52px 64px", borderTop: `14px solid ${INK}` }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 26, color: MUTED }}>{SITE.name}</div>
           <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: !row || row.name.length > 26 ? 60 : 80, lineHeight: 1.15, letterSpacing: -1.5, marginTop: 6 }}>
-            {(row ? [row.name] : headline(s.approved, s.generativeApproved)).map((line) => <div key={line}>{line}</div>)}
+            {(row ? [row.name] : headline(s.drugs, s.approved)).map((line) => <div key={line}>{line}</div>)}
           </div>
           {row && (
             <div style={{ display: "flex", fontSize: 28, color: MUTED, marginTop: 6 }}>
