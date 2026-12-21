@@ -136,7 +136,7 @@ These show as **Preclinical** until a receipt is added. Either they have no regi
 
 ## 3. Ambiguous matches (pending discoveries)
 
-Not added to the dataset. Accept by adding the NCT ID to an asset in `data/assets.json`; reject by adding it to the company's `excluded_nct_ids`.
+Not added to the dataset. Accept with `npm run curate -- attach` or `add-asset`; reject with `npm run curate -- exclude`.
 
 | Company | Record | Sponsor | Why it was held | Phases | Status | Title |
 |---|---|---|---|---|---|---|

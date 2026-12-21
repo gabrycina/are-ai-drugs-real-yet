@@ -53,7 +53,6 @@ if (companies && assets) {
     if (assetIds.has(a.asset_id)) errors.push(`${where}: duplicate asset_id`);
     assetIds.add(a.asset_id);
     if (!ids.has(a.company_id)) errors.push(`${where}: unknown company_id ${a.company_id}`);
-    if (a.nct_ids.length === 0 && a.source_urls.length === 0) errors.push(`${where}: needs an nct_id or source_url`);
     if (a.source_urls.length === 0) errors.push(`${where}: needs at least one source_url`);
     for (const n of a.nct_ids) {
       if (nctOwner.has(n)) errors.push(`${where}: ${n} also tracked under ${nctOwner.get(n)}`);

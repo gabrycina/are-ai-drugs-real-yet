@@ -1,39 +1,75 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-source-sans);
-  --font-serif: var(--font-source-serif);
-  --font-mono: var(--font-plex-mono);
+/*
+ * The whole system. Tailwind's default colours and type sizes are removed, so a
+ * value outside this list does not compile. Spacing uses the 4px scale:
+ * 1, 2, 3, 4, 6, 8, 10, 16.
+ */
+@theme {
+  --color-*: initial;
   --color-ink: #14212e;
   --color-muted: #566473;
   --color-rule: #d8dee4;
-  --color-wash: #f3f6f8;
+  --color-paper: #fdfefe;
   --color-link: #1c5cab;
-  /* Ordinal stage ramp: one hue, light to dark, validated for contrast and colour-blind separation. */
+  /* Data only. One hue, light to dark, checked for contrast and colour-blind separation. */
   --color-stage-0: #86b6ef;
   --color-stage-1: #3987e5;
   --color-stage-2: #1c5cab;
   --color-stage-3: #0d366b;
   --color-stage-x: #a9b1b9;
+
+  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", sans-serif;
+  --font-serif: "Source Serif 4", "Source Serif 4 Fallback", serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
+
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: clamp(2.25rem, 1.4rem + 3.5vw, 3.75rem);
+  --text-2xl--line-height: 1.08;
+  --text-2xl--letter-spacing: -0.02em;
 }
 
-body { background: #fff; color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
-::selection { background: #cce3fd; }
+@layer base {
+  html { scroll-padding-top: 1rem; }
+  body { background: var(--color-paper); color: var(--color-ink); font-size: 1rem; line-height: 1.5; }
+  strong, th { font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  ::selection { background: var(--color-rule); }
+  a, button, select, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}
 
-.num { font-family: var(--font-plex-mono), monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.link { color: var(--color-link); text-decoration: underline; text-decoration-color: #b6d5f8; text-underline-offset: 3px; }
-.link:hover { text-decoration-color: currentColor; }
+@layer components {
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .link { color: var(--color-link); text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+  .link:hover { text-decoration-color: currentColor; }
+  /* 44px targets without changing how the text looks. */
+  .tap { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  .btn { display: inline-flex; min-height: 2.75rem; align-items: center; cursor: pointer; white-space: nowrap; border-radius: 2px; transition: color 150ms, background-color 150ms; }
+  .btn:active { opacity: 0.7; }
+  .field { height: 2.75rem; min-width: 0; border: 1px solid var(--color-muted); border-radius: 2px; background: var(--color-paper); padding-inline: 0.75rem; transition: border-color 150ms; }
+  .field:hover { border-color: var(--color-ink); }
+  .field::placeholder { color: var(--color-muted); opacity: 1; }
+  summary.tap { display: list-item; line-height: 2.75rem; }
 
-.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(44rem, 100vw); max-width: none; }
-.drawer[open] { animation: slide 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.drawer::backdrop { background: rgb(20 33 46 / 0.4); }
-body:has(.drawer[open]) { overflow: hidden; }
+  /* Fixed and self-dimming, so the server-rendered page looks the same before JavaScript makes it modal. */
+  .drawer { position: fixed; inset: 0 0 0 auto; margin: 0; z-index: 20; box-shadow: 0 0 0 100vmax rgb(20 33 46 / 0.4); height: 100dvh; max-height: none; width: min(44rem, 100%); max-width: none; overflow-y: auto; overscroll-behavior: contain; }
+  .drawer[open] { animation: slide 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .drawer::backdrop { background: none; }
+}
 @keyframes slide { from { transform: translateX(2rem); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
-.prose h2 { font-family: var(--font-source-serif), serif; font-size: 1.5rem; font-weight: 600; margin: 2.5rem 0 0.75rem; text-wrap: balance; }
-.prose p, .prose li { line-height: 1.65; margin-bottom: 0.75rem; }
+.prose { max-width: 44rem; }
+.prose h2 { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; margin: 2.5rem 0 0.5rem; }
+.prose :is(p, li) { margin-bottom: 0.75rem; }
 .prose ul { list-style: disc; padding-left: 1.25rem; }
-.prose table { width: 100%; font-size: 0.95rem; border-collapse: collapse; }
-.prose th, .prose td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--color-rule); }
+.prose table { width: 100%; margin-bottom: 1rem; }
+.prose :is(th, td) { text-align: left; vertical-align: top; padding: 0.75rem 1rem 0.75rem 0; border-bottom: 1px solid var(--color-rule); }

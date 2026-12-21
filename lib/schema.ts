@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ATTRIBUTIONS, MODALITIES, STAGES } from "./constants";
 
 /**
  * Single source of truth for every row in /data. The sync script, the
@@ -6,50 +7,14 @@ import { z } from "zod";
  * so a row that renders is a row that passed validation.
  */
 
-export const STAGES = [
-  "Preclinical",
-  "Phase 1",
-  "Phase 1/2",
-  "Phase 2",
-  "Phase 2/3",
-  "Phase 3",
-  "Approved",
-  "Discontinued",
-] as const;
 export const Stage = z.enum(STAGES);
 export type Stage = z.infer<typeof Stage>;
 
-/** Ordinal rank used for "highest stage" maths. Discontinued is handled separately. */
-export const STAGE_RANK: Record<Stage, number> = {
-  Preclinical: 0,
-  "Phase 1": 1,
-  "Phase 1/2": 2,
-  "Phase 2": 3,
-  "Phase 2/3": 4,
-  "Phase 3": 5,
-  Approved: 6,
-  Discontinued: -1,
-};
-
-export const ATTRIBUTIONS = [
-  "De Novo / Generative AI",
-  "AI-Assisted / Physics+ML",
-  "AI Target-ID / Repurposed",
-  "In-Licensed / Acquired",
-] as const;
 export const Attribution = z.enum(ATTRIBUTIONS);
 export type Attribution = z.infer<typeof Attribution>;
 
-export const ATTRIBUTION_BASIS = ["Curated", "Provisional"] as const;
-export const AttributionBasis = z.enum(ATTRIBUTION_BASIS);
+export const AttributionBasis = z.enum(["Curated", "Provisional"]);
 
-export const MODALITIES = [
-  "Small molecule",
-  "Antibody/Protein",
-  "RNA",
-  "Peptide",
-  "Multi",
-] as const;
 export const Modality = z.enum(MODALITIES);
 export type Modality = z.infer<typeof Modality>;
 
@@ -112,6 +77,7 @@ export const CompanySchema = z
     status: CompanyStatus,
     ticker: z.string().nullable(),
     status_note: z.string().nullable(),
+    status_source_url: Url.nullable(),
     total_funding_usd: z.number().positive().nullable(),
     funding_source_url: Url.nullable(),
     funding_as_of: IsoDate.nullable(),
@@ -230,7 +196,6 @@ export const CHANGE_TYPES = [
   "trial_stopped",
   "approval",
   "highest_stage_change",
-  "asset_added",
   "correction",
 ] as const;
 
@@ -287,7 +252,4 @@ export const SyncStateFile = z
     openfda_last_updated: z.string().nullable(),
   })
   .strict();
-export type SyncState = z.infer<typeof SyncStateFile>;
 
-/** "Founded ≤2020" is the default cohort: six or more years of runway by 2026. */
-export const COHORT_CUTOFF_YEAR = 2020;

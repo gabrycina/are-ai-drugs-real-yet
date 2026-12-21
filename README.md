@@ -8,7 +8,8 @@ Tracks the clinical progress of AI-first drug discovery companies. Data lives in
 npm install
 npm run dev            # http://localhost:3000
 npm run validate-data  # schema, receipts and derived-stage checks (CI runs this)
-npm test
+npm test               # rules, checked against random input (RUNS=30000 npm test digs deeper)
+npm run build && npm run test:browser   # visitor behaviour in Chrome, 320px to 1440px, with and without JavaScript
 npm run sync-trials    # refresh from the live APIs (about 90 seconds)
 ```
 
@@ -24,11 +25,17 @@ Add `-- --dry-run` to a sync to write nothing, or `-- --report` to regenerate `N
 | `data/pending-discoveries.json` | Possible matches waiting for a human; never shown on the site |
 | `data/sync-state.json` | Last sync time and counts |
 
-Schemas are in `lib/schema.ts`. Stage rules are in `lib/derive.ts`.
+Schemas are in `lib/schema.ts`. Stage rules are in `lib/derive.ts`. Never edit `stage` or `highest_stage` by hand: they are computed, and CI rejects a mismatch.
+
+## Pages
+
+Every company has its own page at `/company/<id>`. Short links like `/?company=insilico` redirect there. Table filters live in the address, so any view can be shared.
+
+Fonts are subsets of Source Sans 3, Source Serif 4 and IBM Plex Mono (SIL Open Font License). `public/fonts` serves the site and `assets` serves the share cards.
 
 ## Review new matches
 
-The daily job opens an issue when it finds a trial that might belong to a tracked company. Resolve each with one command, then commit:
+The daily job opens an issue when it finds a trial that might belong to a tracked company. Resolve each with one command, then commit. If a command moves a stage, it also adds a dated correction to Clinical moves:
 
 ```bash
 npm run curate -- attach      --asset insilico-ism3412 --nct NCT01234567

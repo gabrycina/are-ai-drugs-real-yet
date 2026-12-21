@@ -11,7 +11,8 @@
     "validate-data": "tsx scripts/validate-data.ts",
     "typecheck": "tsc --noEmit",
     "curate": "tsx scripts/curate.ts",
-    "test": "tsx --test scripts/rules.test.ts"
+    "test": "tsx --test scripts/rules.test.ts",
+    "test:browser": "tsx --test scripts/browser.test.ts"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -26,6 +27,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "fast-check": "^5.0.1",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"

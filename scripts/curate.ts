@@ -12,13 +12,14 @@
  *   npm run curate -- discontinue --asset verge-vrg50635 --source https://... --reason "Company ended development"
  *   npm run curate -- add-receipt --company x --name Y --stage "Phase 1" --indication Z --source https://... --reason "..."
  *
- * Then run `npm run sync-trials` to refresh FDA links and the changelog.
+ * A command that moves a stage also records a dated correction in the changelog.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ctgovByIds, toTrial } from "./lib/apis";
 import { guessArea, guessModality, slugify } from "./lib/match";
-import { ctgovUrl, deriveAssetStage, deriveCompanyStage, leadTrial } from "../lib/derive";
+import { eventId, recomputeStages, type NewEvent } from "./lib/stages";
+import { ctgovUrl, leadTrial } from "../lib/derive";
 import { Attribution, AssetsFile, ChangelogFile, CompaniesFile, PendingFile, Stage, type Asset } from "../lib/schema";
 
 const DATA = join(__dirname, "..", "data");
@@ -38,6 +39,8 @@ async function main() {
   const assets = AssetsFile.parse(read("assets.json"));
   const pending = PendingFile.parse(read("pending-discoveries.json"));
   const ncts = (opt.nct ?? "").split(",").filter(Boolean);
+  const changelog = ChangelogFile.parse(read("changelog.json"));
+  const existing = new Set(assets.map((a) => a.asset_id));
   const now = new Date().toISOString();
 
   if (cmd === "exclude") {
@@ -57,9 +60,7 @@ async function main() {
     into.source_urls = [...new Set([...into.source_urls, ...from.source_urls])];
     into.approval ??= from.approval;
     assets.splice(assets.indexOf(from), 1);
-    const log = ChangelogFile.parse(read("changelog.json"));
-    for (const e of log) if (e.asset_id === from.asset_id) e.asset_id = into.asset_id;
-    write("changelog.json", log);
+    for (const e of changelog) if (e.asset_id === from.asset_id) e.asset_id = into.asset_id;
   } else if (cmd === "discontinue") {
     const a = assets.find((x) => x.asset_id === need("asset"));
     if (!a) throw new Error("unknown asset");
@@ -71,7 +72,7 @@ async function main() {
     assets.push({
       asset_id: `${c.id}-${slugify(need("name"))}`, company_id: c.id, name: need("name"), aliases: [],
       indication: need("indication"),
-      therapeutic_area: guessArea([need("indication")], "") as Asset["therapeutic_area"],
+      therapeutic_area: guessArea([need("indication")]),
       modality: c.ai_modality_focus, stage: "Preclinical", ai_attribution: c.default_attribution,
       attribution_basis: "Provisional", nct_ids: [], trials: [], trial_status: null, primary_completion_date: null,
       partner: opt.partner ?? null, verification_level: "Curated Receipt", source_urls: [need("source")],
@@ -104,9 +105,9 @@ async function main() {
         company_id: c.id,
         name,
         aliases,
-        indication: opt.indication ?? lead.conditions.find((x) => guessArea([x], "") !== "Other") ?? lead.conditions[0] ?? "Not stated in registry",
-        therapeutic_area: guessArea(lead.conditions, lead.title) as Asset["therapeutic_area"],
-        modality: guessModality([name, ...aliases], "", c.ai_modality_focus),
+        indication: opt.indication ?? lead.conditions.find((x) => guessArea([x]) !== "Other") ?? lead.conditions[0] ?? "Not stated in registry",
+        therapeutic_area: guessArea(lead.conditions, lead.title),
+        modality: guessModality([name, ...aliases], c.ai_modality_focus),
         stage: "Preclinical",
         ai_attribution: opt.attribution ? Attribution.parse(opt.attribution) : c.default_attribution,
         attribution_basis: curated ? "Curated" : "Provisional",
@@ -129,17 +130,22 @@ async function main() {
     throw new Error("usage: curate add-asset|attach|exclude|merge|discontinue|add-receipt (see header comment)");
   }
 
-  for (const a of assets) {
-    a.stage = deriveAssetStage(a);
-    const lt = leadTrial(a.trials);
-    a.trial_status = lt?.overall_status ?? null;
-    a.primary_completion_date = lt?.primary_completion_date ?? null;
+  for (const { company: c, asset, from, to } of recomputeStages(companies, assets)) {
+    if (asset && !existing.has(asset.asset_id)) continue; // a new entry has no earlier stage to correct
+    const cause = asset ?? assets.find((a) => a.company_id === c.id && a.stage === to);
+    const event: NewEvent = {
+      date: now.slice(0, 10), type: "correction", company_id: c.id, asset_id: cause?.asset_id ?? null, nct_id: null, from, to,
+      summary: `${c.name}${asset ? ` · ${asset.name}` : ""}: ${asset ? "stage" : "highest stage"} corrected from ${from} to ${to}`,
+      source_url: opt.source ?? cause?.source_urls[0] ?? c.website, origin: "manual",
+    };
+    const id = eventId(event);
+    if (!changelog.some((e) => e.id === id)) changelog.push({ id, detected_at: now, ...event });
   }
-  for (const c of companies) c.highest_stage = deriveCompanyStage(assets.filter((a) => a.company_id === c.id));
   pending.items = pending.items.filter((p) => !p.nct_id || !ncts.includes(p.nct_id));
 
   write("companies.json", CompaniesFile.parse(companies));
   write("assets.json", AssetsFile.parse(assets).sort((a, b) => a.company_id.localeCompare(b.company_id) || a.asset_id.localeCompare(b.asset_id)));
+  write("changelog.json", ChangelogFile.parse(changelog).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)));
   write("pending-discoveries.json", PendingFile.parse(pending));
   console.log(`${cmd} ok: ${ncts.join(", ") || opt.asset || opt.into || opt.name}`);
 }

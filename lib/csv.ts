@@ -1,10 +1,10 @@
 import { sync } from "./data";
 import { SITE } from "./site";
 
-const cell = (v: unknown) => {
+export const cell = (v: unknown) => {
   let s = v == null ? "" : Array.isArray(v) ? v.join("; ") : String(v);
-  if (/^[=+@-]/.test(s) && typeof v !== "number") s = `'${s}`; // stop spreadsheets running cells as formulas
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  if (/^[=+@\t\r-]/.test(s) && typeof v !== "number") s = `'${s}`; // stop spreadsheets running cells as formulas
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 export function csvResponse(name: string, cols: string[], rows: Record<string, unknown>[]) {

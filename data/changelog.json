@@ -9,7 +9,7 @@
     "nct_id": "NCT05130866",
     "from": null,
     "to": "TERMINATED",
-    "summary": "Recursion Pharmaceuticals · REC-2282: NCT05130866 listed as terminated (record updated 2026-12-14)",
+    "summary": "Recursion Pharmaceuticals · REC-2282: NCT05130866 listed as terminated",
     "source_url": "https://clinicaltrials.gov/study/NCT05130866",
     "origin": "seed-reconstruction"
   },
@@ -471,7 +471,7 @@
     "nct_id": "NCT06005974",
     "from": null,
     "to": "TERMINATED",
-    "summary": "Recursion Pharmaceuticals · REC-4881: NCT06005974 listed as terminated (record updated 2026-02-23)",
+    "summary": "Recursion Pharmaceuticals · REC-4881: NCT06005974 listed as terminated",
     "source_url": "https://clinicaltrials.gov/study/NCT06005974",
     "origin": "seed-reconstruction"
   },

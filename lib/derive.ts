@@ -1,11 +1,5 @@
-import {
-  STAGE_RANK,
-  type Asset,
-  type Company,
-  type Stage,
-  type Trial,
-  type TrialStatus,
-} from "./schema";
+import { STAGE_RANK, type Stage } from "./constants";
+import type { Asset, Trial, TrialStatus } from "./schema";
 
 /**
  * Pure derivation rules shared by the sync script and the web app. Keeping
@@ -75,41 +69,18 @@ export function deriveCompanyStage(assets: Pick<Asset, "stage">[]): Stage {
   return maxStage(live.map((a) => a.stage));
 }
 
-export type StageBucket =
-  | "Preclinical"
-  | "Early Trials (Ph 1–2)"
-  | "Final Trial (Ph 3)"
-  | "Approved"
-  | "Discontinued";
-
-export const STAGE_BUCKETS: StageBucket[] = [
+export const STAGE_BUCKETS = [
   "Preclinical",
   "Early Trials (Ph 1–2)",
   "Final Trial (Ph 3)",
   "Approved",
   "Discontinued",
-];
+] as const;
+export type StageBucket = (typeof STAGE_BUCKETS)[number];
 
 export function bucketOf(stage: Stage): StageBucket {
-  switch (stage) {
-    case "Preclinical":
-      return "Preclinical";
-    case "Phase 1":
-    case "Phase 1/2":
-    case "Phase 2":
-      return "Early Trials (Ph 1–2)";
-    case "Phase 2/3":
-    case "Phase 3":
-      return "Final Trial (Ph 3)";
-    case "Approved":
-      return "Approved";
-    case "Discontinued":
-      return "Discontinued";
-  }
-}
-
-export function cohortOf(c: Pick<Company, "founded_year">): "≤2020" | "2021+" {
-  return c.founded_year <= 2020 ? "≤2020" : "2021+";
+  if (stage === "Preclinical" || stage === "Approved" || stage === "Discontinued") return stage;
+  return STAGE_RANK[stage] >= STAGE_RANK["Phase 2/3"] ? "Final Trial (Ph 3)" : "Early Trials (Ph 1–2)";
 }
 
 /**
