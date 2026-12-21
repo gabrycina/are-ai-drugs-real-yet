@@ -37,6 +37,7 @@ async function visit(path: string, steps: (p: Page) => Promise<void>, options: B
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
+  if (process.env.BASE) page.setDefaultNavigationTimeout(30000); // the film really downloads
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
