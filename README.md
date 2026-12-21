@@ -57,7 +57,7 @@ GitHub pauses scheduled workflows after 60 days without repository activity. The
 
 ## Launch
 
-The site shows a pre-launch banner and asks search engines not to index it. Work through `NEEDS_REVIEW.md`, then set `launched: true` in `lib/site.ts`. The default cohort is set in the same file.
+The site is live and indexed. `NEEDS_REVIEW.md` lists what still needs a person to check. Setting `launched: false` in `lib/site.ts` brings back a "Data under review" banner and hides the site from search engines. The default cohort is set in the same file.
 
 ## License
 
